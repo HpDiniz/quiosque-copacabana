@@ -62,6 +62,10 @@ func _unlock_for_level(l: int) -> void:
 	for s in Content.stations:
 		if s.get("unlock_level", 1) <= l and not unlocked_stations.has(s.id):
 			unlocked_stations.append(s.id)
+			if stations.has(s.id):
+				stations[s.id]["level"] = 1
+			else:
+				stations[s.id] = {"level": 1, "queue": []}
 
 func _mark_dirty() -> void:
 	SaveManager.schedule_save()
