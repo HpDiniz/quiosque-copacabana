@@ -1,6 +1,6 @@
 extends Control
 
-var quiosque_ref: Node2D
+var quiosque_ref: Control
 var area_ref: ColorRect
 
 func _ready() -> void:

@@ -41,7 +41,7 @@ func _ready() -> void:
 	input_event.connect(_on_input_event)
 
 func _on_input_event(_viewport, event, _shape_idx) -> void:
-	if event is InputEventMouseButton and event.pressed:
+	if (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed):
 		try_serve()
 
 func _process(delta: float) -> void:
