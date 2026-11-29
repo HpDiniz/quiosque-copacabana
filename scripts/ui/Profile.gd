@@ -1,31 +1,34 @@
 extends Control
 
-func _ready() -> void:
-	_build()
+var _name_edit: LineEdit
+var _lvl: Label
+var _xp: Label
+var _coins: Label
 
-func _build() -> void:
-	for ch in get_children():
-		ch.queue_free()
+func _ready() -> void:
 	var vbox := VBoxContainer.new()
 	add_child(vbox)
 	var title := Label.new()
 	title.text = "Perfil"
 	vbox.add_child(title)
-	var name_edit := LineEdit.new()
-	name_edit.text = GameState.display_name
-	name_edit.text_changed.connect(func(t): GameState.display_name = t)
-	vbox.add_child(name_edit)
-	var lvl := Label.new()
-	lvl.text = "Nivel: %d" % GameState.level
-	vbox.add_child(lvl)
-	var xp := Label.new()
-	xp.text = "XP: %d" % GameState.xp
-	vbox.add_child(xp)
-	var coins := Label.new()
-	coins.text = "Moedas: %d" % GameState.coins
-	vbox.add_child(coins)
+	_name_edit = LineEdit.new()
+	_name_edit.text = GameState.display_name
+	_name_edit.text_changed.connect(func(t): GameState.set_display_name(t))
+	vbox.add_child(_name_edit)
+	_lvl = Label.new()
+	vbox.add_child(_lvl)
+	_xp = Label.new()
+	vbox.add_child(_xp)
+	_coins = Label.new()
+	vbox.add_child(_coins)
 	var close := Button.new()
 	close.text = "Fechar"
 	close.pressed.connect(queue_free)
 	vbox.add_child(close)
-	GameState.state_changed.connect(func(): _build(), CONNECT_ONE_SHOT)
+	_refresh()
+	GameState.state_changed.connect(_refresh)
+
+func _refresh() -> void:
+	_lvl.text = "Nivel: %d" % GameState.level
+	_xp.text = "XP: %d" % GameState.xp
+	_coins.text = "Moedas: %d" % GameState.coins

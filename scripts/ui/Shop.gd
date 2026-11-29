@@ -12,7 +12,7 @@ func _ready() -> void:
 	vbox.add_child(title)
 	for u in Content.upgrades:
 		var btn := Button.new()
-		var id := u.get("id","")
+		var id: String = u.get("id","")
 		btn.text = "%s - %d moedas" % [u.get("name",""), u.get("cost",0)]
 		if GameState.purchased_upgrades.has(id):
 			btn.disabled = true
@@ -41,7 +41,7 @@ func _ready() -> void:
 	vbox.add_child(close)
 
 func _buy(u: Dictionary, btn: Button) -> void:
-	var id := u.get("id","")
+	var id: String = u.get("id","")
 	if GameState.purchased_upgrades.has(id):
 		return
 	var cost := int(u.get("cost",0))

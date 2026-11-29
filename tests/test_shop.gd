@@ -1,27 +1,29 @@
 extends GutTest
 
-func test_buy_speed_reduces_production_time() -> void:
+func test_buy_speed() -> void:
+	var shop = load("res://scripts/ui/Shop.gd").new()
+	add_child_autofree(shop)
+	var btn := Button.new()
 	GameState.purchased_upgrades = []
-	var before := Economy.production_time("agua_coco", 1)
-	GameState.purchased_upgrades.append("velocidade")
-	var after := Economy.production_time("agua_coco", 1)
-	assert_lt(after, before)
+	GameState.coins = 500
+	shop._buy({"id":"velocidade","cost":150,"effect":"speed","value":0.2}, btn)
+	assert_eq(GameState.coins, 350)
+	assert_true(GameState.purchased_upgrades.has("velocidade"))
+	assert_lt(Economy.production_time("agua_coco", 1), 4.0)
+	# second buy should not charge
+	shop._buy({"id":"velocidade","cost":150,"effect":"speed","value":0.2}, btn)
+	assert_eq(GameState.coins, 350)
 
-func test_expansion_second_buy_refused() -> void:
-	GameState.expansion_bought = true
+func test_expand() -> void:
+	var shop = load("res://scripts/ui/Shop.gd").new()
+	add_child_autofree(shop)
+	var btn := Button.new()
+	GameState.expansion_bought = false
 	GameState.coins = 1000
-	var before := GameState.coins
-	# second attempt should be refused (no debit)
-	if not GameState.expansion_bought:
-		GameState.spend_coins(300)
-	assert_eq(GameState.coins, before)
-
-func test_already_bought_not_charged() -> void:
-	GameState.purchased_upgrades = ["velocidade"]
-	GameState.coins = 100
-	# attempting to buy again should not debit
-	var before := GameState.coins
-	# guard: if already purchased, skip
-	if not GameState.purchased_upgrades.has("velocidade"):
-		GameState.spend_coins(150)
-	assert_eq(GameState.coins, before)
+	shop._expand(btn)
+	assert_true(GameState.expansion_bought)
+	assert_eq(GameState.coins, 700)
+	# second attempt
+	shop._expand(btn)
+	assert_eq(GameState.coins, 700)
+	assert_true(GameState.expansion_bought)

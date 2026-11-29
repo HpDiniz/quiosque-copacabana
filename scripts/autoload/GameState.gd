@@ -41,6 +41,10 @@ func spend_coins(n: int) -> bool:
 	_mark_dirty()
 	return true
 
+func set_display_name(n: String) -> void:
+	display_name = n
+	_mark_dirty()
+
 func add_xp(n: int) -> void:
 	xp += n
 	xp_changed.emit(xp)
