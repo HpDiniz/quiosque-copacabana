@@ -22,4 +22,7 @@ static func station_speed_multiplier(level: int) -> float:
 static func production_time(product_id: String, station_level: int) -> float:
 	var r := Content.find_recipe(product_id)
 	var base := float(r.get("base_time", 5.0))
-	return base / station_speed_multiplier(station_level)
+	var mult := station_speed_multiplier(station_level)
+	if GameState.purchased_upgrades.has("velocidade"):
+		mult *= 1.2
+	return base / mult

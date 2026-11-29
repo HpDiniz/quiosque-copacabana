@@ -26,4 +26,7 @@ func enqueue(product_id: String) -> bool:
 
 func upgrade() -> void:
 	level += 1
-	GameState.stations[station_id]["level"] = level
+	if not GameState.stations.has(station_id):
+		GameState.stations[station_id] = {"level": level, "queue": []}
+	else:
+		GameState.stations[station_id]["level"] = level

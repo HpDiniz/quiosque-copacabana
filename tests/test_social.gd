@@ -1,0 +1,22 @@
+extends GutTest
+
+func test_visit_and_help() -> void:
+	var sm = SocialManager
+	var vid := sm.start_visit("host1")
+	assert_ne(vid, "")
+	var r := sm.help_friend("host1", "prep")
+	assert_true(r.get("allowed", false))
+	var r2 := sm.help_friend("host1", "prep")
+	# local mode always allowed (no cooldown enforcement client-side)
+	assert_true(r2.get("allowed", false))
+
+func test_remove_friend() -> void:
+	SocialManager.friends = [{"id":"f1"},{"id":"f2"}]
+	SocialManager.remove_friend("f1")
+	assert_eq(SocialManager.friends.size(), 1)
+
+func test_ranking() -> void:
+	var top := SocialManager.fetch_ranking(5, 0)
+	assert_true(typeof(top) == TYPE_ARRAY)
+	var mine := SocialManager.fetch_my_rank()
+	assert_true(mine.has("rank"))
