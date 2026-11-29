@@ -13,8 +13,8 @@ func _ready() -> void:
 	add_child(refresh_timer)
 
 func refresh() -> void:
-	ranking = SupabaseClient.fetch_ranking(50, 0) if false else []
-	my_rank = SupabaseClient.fetch_my_rank() if false else {}
+	ranking = SupabaseClient.fetch_ranking(50, 0)
+	my_rank = SupabaseClient.fetch_my_rank()
 
 func get_top(n: int) -> Array:
 	return ranking.slice(0, n)

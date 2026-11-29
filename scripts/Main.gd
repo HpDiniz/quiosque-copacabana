@@ -38,6 +38,25 @@ func _ready() -> void:
 		add_child(p)
 	)
 	$UI.add_child(profile)
+	# social buttons
+	var friends_btn := Button.new()
+	friends_btn.text = "Amigos"
+	friends_btn.position = Vector2(780, 10)
+	friends_btn.pressed.connect(func():
+		var f = load("res://scripts/ui/FriendsUI.gd").new()
+		f.position = Vector2(300, 200)
+		add_child(f)
+	)
+	$UI.add_child(friends_btn)
+	var rank_btn := Button.new()
+	rank_btn.text = "Ranking"
+	rank_btn.position = Vector2(680, 10)
+	rank_btn.pressed.connect(func():
+		var r = load("res://scripts/ui/RankingUI.gd").new()
+		r.position = Vector2(400, 200)
+		add_child(r)
+	)
+	$UI.add_child(rank_btn)
 	GameState.coins_changed.connect(_on_coins)
 	GameState.xp_changed.connect(_on_xp)
 	GameState.level_changed.connect(_on_level)
