@@ -10,12 +10,25 @@ var spawn_interval: float = 6.0
 
 @onready var hud_coins = $UI/HUD/Coins
 @onready var hud_xp = $UI/HUD/XP
+@onready var hud_level = $UI/HUD/Level
 @onready var hud_lost = $UI/HUD/Lost
 
 var lost_customers: int = 0
 
+var shop: Control
+var area_node: ColorRect
+
 func _ready() -> void:
+	var ShopScript = load("res://scripts/ui/Shop.gd")
+	shop = ShopScript.new()
+	add_child(shop)
 	_build_quiosque()
+	shop.area_ref = area_node
+	var menu := Button.new()
+	menu.text = "Loja"
+	menu.position = Vector2(980, 10)
+	menu.pressed.connect(func(): shop.visible = not shop.visible)
+	$UI.add_child(menu)
 	GameState.coins_changed.connect(_on_coins)
 	GameState.xp_changed.connect(_on_xp)
 	GameState.level_changed.connect(_on_level)
@@ -37,6 +50,8 @@ func _build_quiosque() -> void:
 	area.position = Vector2(800, 1100)
 	area.color = Color(0.5,0.5,0.5,0.5)
 	add_child(area)
+	area_node = area
+	shop.area_ref = area
 
 func _make_station(id: String, pos: Vector2) -> Node2D:
 	var n := Node2D.new()
@@ -86,6 +101,8 @@ func _on_coins(v):
 	if hud_coins: hud_coins.text = "Moedas: %d" % v
 func _on_xp(v):
 	if hud_xp: hud_xp.text = "XP: %d" % v
+func _on_level(v):
+	if hud_level: hud_level.text = "Nivel: %d" % v
 func _on_customer_left() -> void:
 	lost_customers += 1
 	if hud_lost:

@@ -1,6 +1,62 @@
 extends Control
 
+var quiosque_ref: Node2D
+var area_ref: ColorRect
+
 func _ready() -> void:
-	var lbl := Label.new()
-	lbl.text = "Loja - em breve"
-	add_child(lbl)
+	visible = false
+	var vbox := VBoxContainer.new()
+	add_child(vbox)
+	var title := Label.new()
+	title.text = "Loja"
+	vbox.add_child(title)
+	for u in Content.upgrades:
+		var btn := Button.new()
+		btn.text = "%s - %d moedas" % [u.get("name",""), u.get("cost",0)]
+		btn.pressed.connect(func(): _buy(u, btn))
+		vbox.add_child(btn)
+	# expansion button
+	var exp := Button.new()
+	exp.text = "Expandir cozinha (liberar area) - 300"
+	exp.pressed.connect(_expand)
+	vbox.add_child(exp)
+	# customization
+	var theme_btn := Button.new()
+	theme_btn.text = "Mudar tema (cor)"
+	theme_btn.pressed.connect(_change_theme)
+	vbox.add_child(theme_btn)
+	var close := Button.new()
+	close.text = "Fechar"
+	close.pressed.connect(func(): visible = false)
+	vbox.add_child(close)
+
+func _buy(u: Dictionary, btn: Button) -> void:
+	var cost := int(u.get("cost",0))
+	if not GameState.spend_coins(cost):
+		return
+	GameState.purchased_upgrades.append(u.get("id",""))
+	btn.disabled = true
+	btn.text = "%s - comprado" % u.get("name","")
+
+func _expand() -> void:
+	if not GameState.spend_coins(300):
+		return
+	if area_ref:
+		area_ref.color = Color(0.2,0.8,0.2,0.3)
+		area_ref.get_parent().remove_child(area_ref)
+
+func _change_theme() -> void:
+	var themes := ["amarelo","azul","verde"]
+	var idx := themes.find(GameState.theme)
+	GameState.theme = themes[(idx+1) % themes.size()]
+	if quiosque_ref:
+		# tint first child ColorRect if any
+		for ch in quiosque_ref.get_children():
+			if ch is ColorRect:
+				ch.color = _theme_color(GameState.theme)
+
+func _theme_color(t: String) -> Color:
+	match t:
+		"azul": return Color(0.2,0.4,0.9)
+		"verde": return Color(0.2,0.8,0.3)
+		_: return Color(0.9,0.8,0.2)
