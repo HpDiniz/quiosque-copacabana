@@ -19,3 +19,6 @@ text = "XP: 0"
 
 [node name="Level" type="Label" parent="UI/HUD"]
 text = "Nível: 1"
+
+[node name="Lost" type="Label" parent="UI/HUD"]
+text = "Perdidos: 0"

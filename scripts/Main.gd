@@ -10,7 +10,9 @@ var spawn_interval: float = 6.0
 
 @onready var hud_coins = $UI/HUD/Coins
 @onready var hud_xp = $UI/HUD/XP
-@onready var hud_level = $UI/HUD/Level
+@onready var hud_lost = $UI/HUD/Lost
+
+var lost_customers: int = 0
 
 func _ready() -> void:
 	_build_quiosque()
@@ -76,12 +78,7 @@ func _spawn_customer() -> void:
 	var cust_data: Dictionary = Content.customers.pick_random() if Content.customers.size() > 0 else {"patience":20.0,"pay_multiplier":1.0}
 	c.setup(prod, cust_data.get("patience", 20.0), cust_data.get("pay_multiplier", 1.0))
 	c.position = Vector2(200, 1200)
-	# tap to serve
-	c.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.pressed:
-			if c.try_serve():
-				customers.erase(c)
-	)
+	c.left_angry.connect(func(): _on_customer_left())
 	add_child(c)
 	customers.append(c)
 
@@ -89,5 +86,7 @@ func _on_coins(v):
 	if hud_coins: hud_coins.text = "Moedas: %d" % v
 func _on_xp(v):
 	if hud_xp: hud_xp.text = "XP: %d" % v
-func _on_level(v):
-	if hud_level: hud_level.text = "Nivel: %d" % v
+func _on_customer_left() -> void:
+	lost_customers += 1
+	if hud_lost:
+		hud_lost.text = "Perdidos: %d" % lost_customers

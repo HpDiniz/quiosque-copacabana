@@ -55,10 +55,10 @@ func _check_levelup() -> void:
 
 func _unlock_for_level(l: int) -> void:
 	for p in Content.products:
-		if p.get("unlock_level", 1) == l and not unlocked_products.has(p.id):
+		if p.get("unlock_level", 1) <= l and not unlocked_products.has(p.id):
 			unlocked_products.append(p.id)
 	for s in Content.stations:
-		if s.get("unlock_level", 1) == l and not unlocked_stations.has(s.id):
+		if s.get("unlock_level", 1) <= l and not unlocked_stations.has(s.id):
 			unlocked_stations.append(s.id)
 
 func _mark_dirty() -> void:
@@ -112,8 +112,8 @@ func load_local() -> void:
 	apply_state(parsed)
 
 func _init_default() -> void:
-	stations = {"balcao": {"level": 1, "queue": []}}
+	stations = {}
 	for s in Content.stations:
-		if s.id == "balcao": continue
-		stations[s.id] = {"level": 0, "queue": []}
+		stations[s.id] = {"level": 1 if s.get("unlock_level",1) <= 1 else 0, "queue": []}
 	apply_state(get_state_dict())
+	_unlock_for_level(1)
