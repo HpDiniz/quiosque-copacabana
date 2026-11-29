@@ -22,7 +22,9 @@ Content="*res://scripts/autoload/Content.gd"
 Economy="*res://scripts/economy/Economy.gd"
 GameState="*res://scripts/autoload/GameState.gd"
 Progression="*res://scripts/progression/Progression.gd"
+RankingManager="*res://scripts/autoload/RankingManager.gd"
 SaveManager="*res://scripts/autoload/SaveManager.gd"
+SocialManager="*res://scripts/autoload/SocialManager.gd"
 SupabaseClient="*res://scripts/autoload/SupabaseClient.gd"
 
 [rendering]

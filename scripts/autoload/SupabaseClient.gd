@@ -79,3 +79,43 @@ func sync_state(d: Dictionary) -> void:
 	var url := SUPABASE_URL + "/rest/v1/saves?on_conflict=user_id"
 	var body := JSON.stringify({"user_id": d.get("player_id",""), "state": d, "last_save_ts": d.get("last_save_ts",0)})
 	_http.request(url, _headers(), HTTPClient.METHOD_POST, body)
+
+# Social stubs (remote not implemented; local mode returns empty)
+func search_players(_q: String) -> Array:
+	return []
+
+func send_friend_request(_to_id: String) -> void:
+	pass
+
+func accept_friend_request(_req_id: String) -> void:
+	pass
+
+func reject_friend_request(_req_id: String) -> void:
+	pass
+
+func remove_friend(_friend_id: String) -> void:
+	pass
+
+func list_friends() -> Array:
+	return []
+
+func list_pending_requests(_incoming: bool) -> Array:
+	return []
+
+func start_visit(_host_id: String) -> String:
+	return ""
+
+func end_visit(_visit_id: String) -> void:
+	pass
+
+func fetch_visited_kiosk(_host_id: String) -> Dictionary:
+	return {}
+
+func help_friend(_host_id: String, _action_type: String) -> Dictionary:
+	return {"allowed": true, "cooldown_remaining_sec": 0, "effect": {}}
+
+func fetch_ranking(_limit: int, _offset: int) -> Array:
+	return []
+
+func fetch_my_rank() -> Dictionary:
+	return {"rank": 0, "score": 0}
