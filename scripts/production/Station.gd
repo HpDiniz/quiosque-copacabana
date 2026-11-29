@@ -1,0 +1,29 @@
+extends Node2D
+# Kitchen station: queue of product ids, produces after N seconds.
+
+signal produced(product_id: String)
+
+var station_id: String = ""
+var level: int = 1
+var queue: Array = []
+var current: String = ""
+var timer: float = 0.0
+
+func _process(delta: float) -> void:
+	if current == "" and queue.size() > 0:
+		current = queue.pop_front()
+		timer = Economy.production_time(current, level)
+	if current != "":
+		timer -= delta
+		if timer <= 0:
+			produced.emit(current)
+			GameState.inventory[current] = GameState.inventory.get(current,0) + 1
+			current = ""
+
+func enqueue(product_id: String) -> bool:
+	queue.append(product_id)
+	return true
+
+func upgrade() -> void:
+	level += 1
+	GameState.stations[station_id]["level"] = level

@@ -1,0 +1,31 @@
+config_version=5
+
+[application]
+
+config/name="Quiosque de Copacabana"
+config/description="Jogo social casual de administração de quiosque de praia."
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[autoload]
+
+Content="*res://scripts/autoload/Content.gd"
+Economy="*res://scripts/economy/Economy.gd"
+GameState="*res://scripts/autoload/GameState.gd"
+Progression="*res://scripts/progression/Progression.gd"
+SaveManager="*res://scripts/autoload/SaveManager.gd"
+SupabaseClient="*res://scripts/autoload/SupabaseClient.gd"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

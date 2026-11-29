@@ -1,0 +1,6 @@
+[
+  {"id":"balcao","name":"Balcão","unlock_level":1,"base_cost":0},
+  {"id":"cozinha1","name":"Cozinha 1","unlock_level":1,"base_cost":200},
+  {"id":"cozinha2","name":"Cozinha 2","unlock_level":3,"base_cost":500},
+  {"id":"cozinha3","name":"Cozinha 3","unlock_level":5,"base_cost":1200}
+]

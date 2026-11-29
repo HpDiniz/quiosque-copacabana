@@ -1,0 +1,4 @@
+[
+  {"id":"velocidade","name":"Velocidade +20%","cost":150,"effect":"speed","value":0.2},
+  {"id":"capacidade","name":"Capacidade +1 fila","cost":200,"effect":"capacity","value":1}
+]

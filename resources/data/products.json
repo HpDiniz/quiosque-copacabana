@@ -1,0 +1,6 @@
+[
+  {"id":"agua_coco","name":"Água de Coco","sell_price":8,"input_cost":2,"xp_reward":2,"unlock_level":1},
+  {"id":"acai","name":"Açaí","sell_price":12,"input_cost":4,"xp_reward":3,"unlock_level":2},
+  {"id":"pastel","name":"Pastel","sell_price":15,"input_cost":5,"xp_reward":4,"unlock_level":3},
+  {"id":"mate","name":"Mate Leão","sell_price":6,"input_cost":1,"xp_reward":1,"unlock_level":1}
+]

@@ -1,0 +1,4 @@
+[
+  {"id":"turista","patience":30.0,"pay_multiplier":1.0},
+  {"id":"local","patience":20.0,"pay_multiplier":1.2}
+]
