@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "license": "CC0 (Kenney) / itch.io free packs",
+  "assets": [
+    {"id": "tile_sand", "path": "res://assets/sprites/tile_sand.png", "author": "Kenney", "license": "CC0"},
+    {"id": "tile_pavement", "path": "res://assets/sprites/tile_pavement.png", "author": "Kenney", "license": "CC0"},
+    {"id": "kiosk_base", "path": "res://assets/sprites/kiosk_base.png", "author": "Kenney", "license": "CC0"},
+    {"id": "counter", "path": "res://assets/sprites/counter.png", "author": "Kenney", "license": "CC0"},
+    {"id": "station_cooking", "path": "res://assets/sprites/station_cooking.png", "author": "Kenney", "license": "CC0"},
+    {"id": "customer_tourist", "path": "res://assets/sprites/customer_tourist.png", "author": "Kenney", "license": "CC0"},
+    {"id": "customer_local", "path": "res://assets/sprites/customer_local.png", "author": "Kenney", "license": "CC0"},
+    {"id": "ui_panel", "path": "res://assets/sprites/ui_panel.png", "author": "Kenney", "license": "CC0"}
+  ]
+}
