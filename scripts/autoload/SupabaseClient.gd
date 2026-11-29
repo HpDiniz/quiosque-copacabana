@@ -1,21 +1,56 @@
 extends Node
 
 enum Mode { LOCAL, REMOTE }
-var mode: Mode = Mode.LOCAL
-
 const SUPABASE_URL := "https://YOUR_PROJECT.supabase.co"
 const SUPABASE_ANON := "YOUR_ANON_KEY"
 
+var mode: Mode = Mode.LOCAL
+var access_token: String = ""
+var refresh_token: String = ""
 var _http: HTTPRequest
 
 func _ready() -> void:
 	_http = HTTPRequest.new()
 	add_child(_http)
+	_load_tokens()
+
+func _load_tokens() -> void:
+	var path := "user://supabase_tokens.json"
+	if not FileAccess.file_exists(path): return
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null: return
+	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) == TYPE_DICTIONARY:
+		access_token = parsed.get("access_token","")
+		refresh_token = parsed.get("refresh_token","")
+		if access_token != "":
+			mode = Mode.REMOTE
+
+func _save_tokens() -> void:
+	var f := FileAccess.open("user://supabase_tokens.json", FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"access_token":access_token,"refresh_token":refresh_token}))
+		f.close()
+
+func sign_in_google() -> String:
+	# returns OAuth URL to open in browser; callback handling requires Android deep-link (not implemented)
+	var redirect := "com.openbot.quiosque://auth-callback"
+	return SUPABASE_URL + "/auth/v1/authorize?provider=google&redirect_to=" + redirect
+
+func set_session(at: String, rt: String) -> void:
+	access_token = at
+	refresh_token = rt
+	mode = Mode.REMOTE if at != "" else Mode.LOCAL
+	_save_tokens()
 
 func _headers() -> PackedStringArray:
+	var bearer: String = SUPABASE_ANON
+	if access_token != "":
+		bearer = access_token
 	return PackedStringArray([
 		"apikey: " + SUPABASE_ANON,
-		"Authorization: Bearer " + SUPABASE_ANON,
+		"Authorization: Bearer " + bearer,
 		"Content-Type: application/json",
 		"Prefer: resolution=merge-duplicates,return=representation",
 	])
