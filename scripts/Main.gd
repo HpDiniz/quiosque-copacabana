@@ -40,6 +40,7 @@ func _ready() -> void:
 	GameState.coins_changed.connect(_on_coins)
 	GameState.xp_changed.connect(_on_xp)
 	GameState.level_changed.connect(_on_level)
+	GameState.level_changed.connect(_refresh_selectors)
 	_on_coins(GameState.coins)
 	_on_xp(GameState.xp)
 	_on_level(GameState.level)
@@ -146,3 +147,11 @@ func _on_customer_left() -> void:
 	lost_customers += 1
 	if hud_lost:
 		hud_lost.text = "Perdidos: %d" % lost_customers
+
+func _refresh_selectors() -> void:
+	for n in stations_nodes:
+		for ch in n.get_children():
+			if ch is OptionButton:
+				ch.clear()
+				for pp in GameState.unlocked_products:
+					ch.add_item(pp)
