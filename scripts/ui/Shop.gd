@@ -12,14 +12,24 @@ func _ready() -> void:
 	vbox.add_child(title)
 	for u in Content.upgrades:
 		var btn := Button.new()
+		var id := u.get("id","")
 		btn.text = "%s - %d moedas" % [u.get("name",""), u.get("cost",0)]
+		if GameState.purchased_upgrades.has(id):
+			btn.disabled = true
+			btn.text = "%s - comprado" % u.get("name","")
 		btn.pressed.connect(func(): _buy(u, btn))
 		vbox.add_child(btn)
-	# expansion button
+	# expansion
 	var exp := Button.new()
-	exp.text = "Expandir cozinha (liberar area) - 300"
-	exp.pressed.connect(_expand)
+	if GameState.expansion_bought:
+		exp.disabled = true
+		exp.text = "Expansao - comprada"
+	else:
+		exp.text = "Expandir cozinha - 300"
+	exp.pressed.connect(func(): _expand(exp))
 	vbox.add_child(exp)
+	if GameState.expansion_bought and area_ref:
+		area_ref.visible = false
 	# customization
 	var theme_btn := Button.new()
 	theme_btn.text = "Mudar tema (cor)"
@@ -31,26 +41,32 @@ func _ready() -> void:
 	vbox.add_child(close)
 
 func _buy(u: Dictionary, btn: Button) -> void:
+	var id := u.get("id","")
+	if GameState.purchased_upgrades.has(id):
+		return
 	var cost := int(u.get("cost",0))
 	if not GameState.spend_coins(cost):
 		return
-	GameState.purchased_upgrades.append(u.get("id",""))
+	GameState.purchased_upgrades.append(id)
 	btn.disabled = true
 	btn.text = "%s - comprado" % u.get("name","")
 
-func _expand() -> void:
+func _expand(btn: Button) -> void:
+	if GameState.expansion_bought:
+		return
 	if not GameState.spend_coins(300):
 		return
+	GameState.expansion_bought = true
+	btn.disabled = true
+	btn.text = "Expansao - comprada"
 	if area_ref:
-		area_ref.color = Color(0.2,0.8,0.2,0.3)
-		area_ref.get_parent().remove_child(area_ref)
+		area_ref.visible = false
 
 func _change_theme() -> void:
 	var themes := ["amarelo","azul","verde"]
 	var idx := themes.find(GameState.theme)
 	GameState.theme = themes[(idx+1) % themes.size()]
 	if quiosque_ref:
-		# tint first child ColorRect if any
 		for ch in quiosque_ref.get_children():
 			if ch is ColorRect:
 				ch.color = _theme_color(GameState.theme)

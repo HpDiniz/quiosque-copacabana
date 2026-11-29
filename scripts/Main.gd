@@ -28,7 +28,15 @@ func _ready() -> void:
 	menu.text = "Loja"
 	menu.position = Vector2(980, 10)
 	menu.pressed.connect(func(): shop.visible = not shop.visible)
-	$UI.add_child(menu)
+	var profile := Button.new()
+	profile.text = "Perfil"
+	profile.position = Vector2(880, 10)
+	profile.pressed.connect(func():
+		var p = load("res://scripts/ui/Profile.gd").new()
+		p.position = Vector2(400, 200)
+		add_child(p)
+	)
+	$UI.add_child(profile)
 	GameState.coins_changed.connect(_on_coins)
 	GameState.xp_changed.connect(_on_xp)
 	GameState.level_changed.connect(_on_level)
@@ -45,10 +53,19 @@ func _build_quiosque() -> void:
 		var st := _make_station(sid, Vector2(300 + i*240, 700))
 		add_child(st)
 		stations_nodes.append(st)
+	var q := ColorRect.new()
+	q.size = Vector2(120,80)
+	q.position = Vector2(500, 920)
+	q.color = Color(0.9,0.8,0.2)
+	add_child(q)
+	shop.quiosque_ref = q
+	# expansion area
 	var area := ColorRect.new()
 	area.size = Vector2(200,200)
 	area.position = Vector2(800, 1100)
 	area.color = Color(0.5,0.5,0.5,0.5)
+	if GameState.expansion_bought:
+		area.visible = false
 	add_child(area)
 	area_node = area
 	shop.area_ref = area
@@ -61,20 +78,42 @@ func _make_station(id: String, pos: Vector2) -> Node2D:
 	n.add_child(lbl)
 	var st = StationScript.new()
 	st.station_id = id
+	var st_data = Content.find_station(id)
+	var unlock_lvl = st_data.get("unlock_level", 1)
 	st.level = GameState.stations.get(id, {"level":1}).get("level", 1) if GameState.stations.has(id) else 1
 	n.add_child(st)
-	# tap to enqueue first unlocked product
 	var btn := Button.new()
-	btn.text = "Produzir"
 	btn.position = Vector2(0, 40)
-	btn.pressed.connect(func(): _enqueue_product(st, id))
+	if not GameState.unlocked_stations.has(id):
+		var lbl2 := Label.new()
+		lbl2.text = "Bloqueado - nivel %d" % unlock_lvl
+		lbl2.position = Vector2(0, 60)
+		n.add_child(lbl2)
+		btn.text = "Bloqueado"
+		btn.disabled = true
+	else:
+		btn.text = "Produzir"
+		btn.pressed.connect(func(): _enqueue_product(st, id))
 	n.add_child(btn)
+	# product selector
+	if GameState.unlocked_stations.has(id):
+		var opt := OptionButton.new()
+		opt.position = Vector2(0, 80)
+		for p in GameState.unlocked_products:
+			opt.add_item(p)
+		opt.item_selected.connect(func(idx): _set_station_product(st, opt.get_item_text(idx)))
+		n.add_child(opt)
 	return n
+
+var station_product: Dictionary = {}
+
+func _set_station_product(st, product_id: String) -> void:
+	station_product[st] = product_id
 
 func _enqueue_product(st, station_id: String) -> void:
 	if not GameState.unlocked_stations.has(station_id):
 		return
-	var prod: String = GameState.unlocked_products[0]
+	var prod: String = station_product.get(st, GameState.unlocked_products[0])
 	st.enqueue(prod)
 
 func _process(delta: float) -> void:

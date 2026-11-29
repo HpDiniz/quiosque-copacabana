@@ -22,6 +22,8 @@ var stations: Dictionary = {}
 var unlocked_products: Array = ["agua_coco"]
 var unlocked_stations: Array = ["balcao"]
 var purchased_upgrades: Array = []
+var expansion_bought: bool = false
+var theme_color_node: Node = null
 var last_save_ts: int = 0
 
 func _ready() -> void:
@@ -77,6 +79,7 @@ func get_state_dict() -> Dictionary:
 		"unlocked_products": unlocked_products,
 		"unlocked_stations": unlocked_stations,
 		"purchased_upgrades": purchased_upgrades,
+		"expansion_bought": expansion_bought,
 		"last_save_ts": Time.get_unix_time_from_system(),
 	}
 
@@ -92,6 +95,7 @@ func apply_state(d: Dictionary) -> void:
 	unlocked_products = d.get("unlocked_products", unlocked_products)
 	unlocked_stations = d.get("unlocked_stations", unlocked_stations)
 	purchased_upgrades = d.get("purchased_upgrades", purchased_upgrades)
+	expansion_bought = d.get("expansion_bought", expansion_bought)
 	last_save_ts = d.get("last_save_ts", last_save_ts)
 	state_changed.emit()
 
