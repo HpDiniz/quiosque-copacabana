@@ -19,6 +19,7 @@ var shop: Control
 var area_node: ColorRect
 
 func _ready() -> void:
+	_handle_deep_link()
 	var ShopScript = load("res://scripts/ui/Shop.gd")
 	shop = ShopScript.new()
 	add_child(shop)
@@ -155,3 +156,8 @@ func _refresh_selectors() -> void:
 				ch.clear()
 				for pp in GameState.unlocked_products:
 					ch.add_item(pp)
+
+func _handle_deep_link() -> void:
+	# Android deep-link callback: extract tokens from intent data (stub)
+	if OS.has_feature("android"):
+		pass
