@@ -15,7 +15,7 @@ var spawn_interval: float = 6.0
 
 var lost_customers: int = 0
 
-var shop: Control
+var shop: PopupPanel
 var area_node: ColorRect
 
 func _ready() -> void:

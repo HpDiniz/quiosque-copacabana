@@ -1,4 +1,4 @@
-extends Control
+extends PopupPanel
 
 var quiosque_ref: Node
 var area_ref: ColorRect
