@@ -1,13 +1,13 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/customer_tourist.png" id="1"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/customer_tourist_frames.tres" id="1"]
 [ext_resource type="Script" path="res://scripts/customers/Customer.gd" id="2"]
 
 [node name="Customer" type="Area2D"]
 script = ExtResource("2")
 
-[node name="Sprite" type="Sprite2D" parent="."]
-texture = ExtResource("1")
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("1")
 scale = Vector2(0.5, 0.5)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
