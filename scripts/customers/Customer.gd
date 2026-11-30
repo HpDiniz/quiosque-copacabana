@@ -18,6 +18,15 @@ func setup(product_id: String, patience_base: float, pay_mult_base: float) -> vo
 	pay_mult = pay_mult_base
 	if label:
 		label.text = product_id
+	if has_node("Sprite"):
+		var spr = $Sprite
+		# randomize sprite frames
+		var frames = load("res://assets/sprites/customer_tourist_frames.tres")
+		if randf() > 0.5:
+			frames = load("res://assets/sprites/customer_local_frames.tres")
+		if spr is AnimatedSprite2D:
+			spr.sprite_frames = frames
+			spr.play("walk")
 
 func _ready() -> void:
 	label = Label.new()
@@ -48,6 +57,11 @@ func _process(delta: float) -> void:
 	patience -= delta * Content.balance.get("patience_decay",1.0)
 	if bar:
 		bar.size.x = 60.0 * clamp(patience / max_patience, 0.0, 1.0)
+	if has_node("Sprite"):
+		var spr = $Sprite
+		if spr is AnimatedSprite2D:
+			if patience < max_patience * 0.3 and spr.animation != "angry":
+				spr.play("angry")
 	if patience <= 0:
 		left_angry.emit()
 		queue_free()
@@ -58,6 +72,10 @@ func try_serve() -> bool:
 		var price := int(Economy.sell_price(wanted) * pay_mult)
 		GameState.add_coins(price)
 		GameState.add_xp(Economy.xp_reward(wanted))
+		if has_node("Sprite"):
+			var spr = $Sprite
+			if spr is AnimatedSprite2D:
+				spr.play("happy")
 		served.emit(wanted)
 		queue_free()
 		return true
