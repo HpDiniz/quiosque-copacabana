@@ -22,6 +22,8 @@ var stations: Dictionary = {}
 var unlocked_products: Array = ["agua_coco"]
 var unlocked_stations: Array = ["balcao"]
 var purchased_upgrades: Array = []
+var expansion_bought: bool = false
+var theme_color_node: Node = null
 var last_save_ts: int = 0
 
 func _ready() -> void:
@@ -39,6 +41,10 @@ func spend_coins(n: int) -> bool:
 	_mark_dirty()
 	return true
 
+func set_display_name(n: String) -> void:
+	display_name = n
+	_mark_dirty()
+
 func add_xp(n: int) -> void:
 	xp += n
 	xp_changed.emit(xp)
@@ -55,11 +61,15 @@ func _check_levelup() -> void:
 
 func _unlock_for_level(l: int) -> void:
 	for p in Content.products:
-		if p.get("unlock_level", 1) == l and not unlocked_products.has(p.id):
+		if p.get("unlock_level", 1) <= l and not unlocked_products.has(p.id):
 			unlocked_products.append(p.id)
 	for s in Content.stations:
-		if s.get("unlock_level", 1) == l and not unlocked_stations.has(s.id):
+		if s.get("unlock_level", 1) <= l and not unlocked_stations.has(s.id):
 			unlocked_stations.append(s.id)
+			if stations.has(s.id):
+				stations[s.id]["level"] = 1
+			else:
+				stations[s.id] = {"level": 1, "queue": []}
 
 func _mark_dirty() -> void:
 	SaveManager.schedule_save()
@@ -77,6 +87,7 @@ func get_state_dict() -> Dictionary:
 		"unlocked_products": unlocked_products,
 		"unlocked_stations": unlocked_stations,
 		"purchased_upgrades": purchased_upgrades,
+		"expansion_bought": expansion_bought,
 		"last_save_ts": Time.get_unix_time_from_system(),
 	}
 
@@ -92,6 +103,7 @@ func apply_state(d: Dictionary) -> void:
 	unlocked_products = d.get("unlocked_products", unlocked_products)
 	unlocked_stations = d.get("unlocked_stations", unlocked_stations)
 	purchased_upgrades = d.get("purchased_upgrades", purchased_upgrades)
+	expansion_bought = d.get("expansion_bought", expansion_bought)
 	last_save_ts = d.get("last_save_ts", last_save_ts)
 	state_changed.emit()
 
@@ -112,8 +124,8 @@ func load_local() -> void:
 	apply_state(parsed)
 
 func _init_default() -> void:
-	stations = {"balcao": {"level": 1, "queue": []}}
+	stations = {}
 	for s in Content.stations:
-		if s.id == "balcao": continue
-		stations[s.id] = {"level": 0, "queue": []}
+		stations[s.id] = {"level": 1 if s.get("unlock_level",1) <= 1 else 0, "queue": []}
 	apply_state(get_state_dict())
+	_unlock_for_level(1)
