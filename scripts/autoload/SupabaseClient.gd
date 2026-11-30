@@ -1,8 +1,8 @@
 extends Node
 
 enum Mode { LOCAL, REMOTE }
-const SUPABASE_URL := "https://YOUR_PROJECT.supabase.co"
-const SUPABASE_ANON := "YOUR_ANON_KEY"
+const SUPABASE_URL := "https://qrqzhnwvvkkwsalsueju.supabase.co"
+const SUPABASE_ANON := "sb_publishable_BsKhjOtcUMNiFWMiqAqy3g_T7WYLh76"
 
 var mode: Mode = Mode.LOCAL
 var access_token: String = ""
