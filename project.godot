@@ -19,6 +19,7 @@ window/handheld/orientation=1
 [autoload]
 
 Content="*res://scripts/autoload/Content.gd"
+AndroidOAuth="*res://scripts/autoload/AndroidOAuth.gd"
 Economy="*res://scripts/economy/Economy.gd"
 GameState="*res://scripts/autoload/GameState.gd"
 Progression="*res://scripts/progression/Progression.gd"

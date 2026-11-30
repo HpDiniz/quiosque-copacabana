@@ -1,0 +1,5 @@
+[plugin]
+name="GodotAndroidOAuth"
+class_name="GodotAndroidOAuth"
+package="com.openbot.quiosque.oauth"
+init_callback="on_godot_android_oauth_init"
