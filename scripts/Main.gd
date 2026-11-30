@@ -66,20 +66,16 @@ func _ready() -> void:
 	_on_level(GameState.level)
 
 func _build_quiosque() -> void:
-	var balcao := _make_station("balcao", Vector2(540, 960))
-	add_child(balcao)
-	stations_nodes.append(balcao)
+	var kiosk = load("res://scenes/kiosk/KioskBase.tscn").instantiate()
+	kiosk.position = Vector2(540, 960)
+	add_child(kiosk)
 	for i in range(3):
 		var sid := "cozinha%d" % (i+1)
-		var st := _make_station(sid, Vector2(300 + i*240, 700))
-		add_child(st)
-		stations_nodes.append(st)
-	var q := ColorRect.new()
-	q.size = Vector2(120,80)
-	q.position = Vector2(500, 920)
-	q.color = Color(0.9,0.8,0.2)
-	add_child(q)
-	shop.quiosque_ref = q
+		var st_scene = load("res://scenes/kiosk/StationCozinha.tscn")
+		var st_node = st_scene.instantiate()
+		st_node.position = Vector2(300 + i*240, 700)
+		add_child(st_node)
+		stations_nodes.append(st_node)
 	# expansion area
 	var area := ColorRect.new()
 	area.size = Vector2(200,200)
@@ -90,6 +86,7 @@ func _build_quiosque() -> void:
 	add_child(area)
 	area_node = area
 	shop.area_ref = area
+	shop.quiosque_ref = kiosk
 
 func _make_station(id: String, pos: Vector2) -> Node2D:
 	var n := Node2D.new()
