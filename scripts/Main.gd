@@ -34,8 +34,7 @@ func _ready() -> void:
 	profile.position = Vector2(880, 10)
 	profile.pressed.connect(func():
 		var p = load("res://scripts/ui/Profile.gd").new()
-		p.position = Vector2(400, 200)
-		add_child(p)
+		p.popup_centered()
 	)
 	$UI.add_child(profile)
 	# social buttons
@@ -44,8 +43,7 @@ func _ready() -> void:
 	friends_btn.position = Vector2(780, 10)
 	friends_btn.pressed.connect(func():
 		var f = load("res://scripts/ui/FriendsUI.gd").new()
-		f.position = Vector2(300, 200)
-		add_child(f)
+		f.popup_centered()
 	)
 	$UI.add_child(friends_btn)
 	var rank_btn := Button.new()
@@ -53,8 +51,7 @@ func _ready() -> void:
 	rank_btn.position = Vector2(680, 10)
 	rank_btn.pressed.connect(func():
 		var r = load("res://scripts/ui/RankingUI.gd").new()
-		r.position = Vector2(400, 200)
-		add_child(r)
+		r.popup_centered()
 	)
 	$UI.add_child(rank_btn)
 	GameState.coins_changed.connect(_on_coins)
