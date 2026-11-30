@@ -1,85 +1,75 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Theme" path="res://resources/theme/Theme.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kiosk_awning.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/station/custom/counter_bamboo.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/station/custom/stove_grill.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/station/custom/cooler_beach.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/station/custom/shelf_bamboo.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/coconuts_pile.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/clay_pot.png" id="8"]
 
 [node name="StationCozinha" type="Node2D"]
 
-[node name="Counter" type="ColorRect" parent="."]
-offset_left = -90.0
-offset_top = -10.0
-offset_right = 90.0
-offset_bottom = 50.0
-color = Color(0.55, 0.35, 0.2, 1)
+[node name="Awning" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+position = Vector2(0, -88)
+scale = Vector2(0.52, 0.52)
 
-[node name="Trim" type="ColorRect" parent="."]
-offset_left = -96.0
-offset_top = -4.0
-offset_right = 96.0
-offset_bottom = 4.0
-color = Color(0.31, 0.8, 0.77, 1)
+[node name="Shelf" type="Sprite2D" parent="."]
+texture = ExtResource("6")
+position = Vector2(0, -52)
 
-[node name="CounterTop" type="ColorRect" parent="."]
-offset_left = -96.0
-offset_top = -16.0
-offset_right = 96.0
-offset_bottom = -6.0
-color = Color(0.96, 0.9, 0.78, 1)
+[node name="Cooler" type="Sprite2D" parent="."]
+texture = ExtResource("5")
+position = Vector2(76, -12)
 
-[node name="StoveTop" type="ColorRect" parent="."]
-offset_left = -78.0
-offset_top = -22.0
-offset_right = -8.0
-offset_bottom = -14.0
-color = Color(0.24, 0.15, 0.14, 1)
+[node name="Counter" type="Sprite2D" parent="."]
+texture = ExtResource("3")
+position = Vector2(0, 25)
 
-[node name="Shelf" type="ColorRect" parent="."]
-offset_left = -84.0
-offset_top = -92.0
-offset_right = 84.0
-offset_bottom = -84.0
-color = Color(0.66, 0.44, 0.26, 1)
+[node name="StoveTop" type="Sprite2D" parent="."]
+texture = ExtResource("4")
+position = Vector2(-40, -4)
 
-[node name="Fridge" type="ColorRect" parent="."]
-offset_left = 70.0
-offset_top = -90.0
-offset_right = 104.0
-offset_bottom = -10.0
-color = Color(0.96, 0.96, 0.96, 1)
+[node name="Coconuts" type="Sprite2D" parent="."]
+texture = ExtResource("7")
+position = Vector2(48, -76)
+scale = Vector2(0.85, 0.85)
 
-[node name="FridgeDoor" type="ColorRect" parent="."]
-offset_left = 76.0
-offset_top = -78.0
-offset_right = 98.0
-offset_bottom = -70.0
-color = Color(0.5, 0.78, 0.91, 1)
+[node name="ClayPot" type="Sprite2D" parent="."]
+texture = ExtResource("8")
+position = Vector2(-62, -72)
+scale = Vector2(1.4, 1.4)
 
 [node name="Vapor" type="CPUParticles2D" parent="."]
 emitting = false
 amount = 8
 lifetime = 1.0
-position = Vector2(-43, -30)
+position = Vector2(-40, -22)
+
+[node name="Progress" type="ProgressBar" parent="."]
+offset_left = -40.0
+offset_top = 64.0
+offset_right = 40.0
+offset_bottom = 72.0
+value = 0.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 
 [node name="ProductIcon" type="Sprite2D" parent="."]
 position = Vector2(0, -70)
 scale = Vector2(1.5, 1.5)
 visible = false
 
-[node name="Progress" type="ProgressBar" parent="."]
-offset_left = -40.0
-offset_top = 58.0
-offset_right = 40.0
-offset_bottom = 66.0
-value = 0.0
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-
 [node name="Label" type="Label" parent="."]
-offset_left = -40.0
-offset_top = 30.0
-offset_right = 40.0
-offset_bottom = 50.0
 theme = ExtResource("1")
+offset_left = -42.0
+offset_top = 20.0
+offset_right = 42.0
+offset_bottom = 40.0
 horizontal_alignment = 1
+vertical_alignment = 1
 text = "COZINHA"
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.24, 0.15, 0.14, 1)
