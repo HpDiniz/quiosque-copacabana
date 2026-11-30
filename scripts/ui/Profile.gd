@@ -6,6 +6,7 @@ var _xp: Label
 var _coins: Label
 
 func _ready() -> void:
+	theme = load("res://resources/theme/Theme.tres")
 	var vbox := VBoxContainer.new()
 	add_child(vbox)
 	var title := Label.new()

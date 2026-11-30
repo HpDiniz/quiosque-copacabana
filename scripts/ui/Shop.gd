@@ -4,6 +4,7 @@ var quiosque_ref: Node
 var area_ref: ColorRect
 
 func _ready() -> void:
+	theme = load("res://resources/theme/Theme.tres")
 	visible = false
 	var vbox := VBoxContainer.new()
 	add_child(vbox)

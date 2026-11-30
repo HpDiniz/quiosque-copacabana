@@ -1,6 +1,7 @@
 extends PopupPanel
 
 func _ready() -> void:
+	theme = load("res://resources/theme/Theme.tres")
 	var lbl := Label.new()
 	lbl.text = "Ranking (LOCAL)"
 	add_child(lbl)

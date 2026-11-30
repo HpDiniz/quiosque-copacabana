@@ -1,55 +1,28 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/kiosk/hut_bamboo.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/kiosk/shelter_thatched.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/umbrella_striped_beach.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/kiosk/raft_bamboo.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/kiosk_base.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/kiosk_awning.png" id="6"]
-[ext_resource type="Theme" path="res://resources/theme/Theme.tres" id="7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kiosk_base.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/umbrella_striped_beach.png" id="2"]
+[ext_resource type="Theme" path="res://resources/theme/Theme.tres" id="3"]
 
 [node name="KioskBase" type="Node2D"]
 
-[node name="Structure" type="Sprite2D" parent="."]
+[node name="KioskBaseSprite" type="Sprite2D" parent="."]
 texture = ExtResource("1")
-position = Vector2(0, -20)
-scale = Vector2(0.4, 0.4)
-offset = Vector2(320, 200)
-
-[node name="RoofExtension" type="Sprite2D" parent="."]
-texture = ExtResource("2")
-position = Vector2(-40, -80)
-scale = Vector2(0.35, 0.35)
-offset = Vector2(320, 160)
+position = Vector2(0, 10)
+scale = Vector2(0.7, 0.7)
 
 [node name="Awning" type="Sprite2D" parent="."]
-texture = ExtResource("3")
-position = Vector2(60, -120)
-scale = Vector2(0.8, 0.8)
+texture = ExtResource("2")
+position = Vector2(0, -130)
+scale = Vector2(1.1, 1.1)
 offset = Vector2(24, 24)
-
-[node name="Deck" type="Sprite2D" parent="."]
-texture = ExtResource("4")
-position = Vector2(-20, 60)
-scale = Vector2(0.5, 0.5)
-offset = Vector2(160, 80)
-
-[node name="KioskBaseSprite" type="Sprite2D" parent="."]
-texture = ExtResource("5")
-position = Vector2(0, 10)
-scale = Vector2(0.6, 0.6)
-
-[node name="KioskAwning" type="Sprite2D" parent="."]
-texture = ExtResource("6")
-position = Vector2(0, -110)
-scale = Vector2(0.6, 0.6)
 
 [node name="Label" type="Label" parent="."]
 offset_left = -90.0
-offset_top = -160.0
+offset_top = 110.0
 offset_right = 90.0
-offset_bottom = -130.0
-theme = ExtResource("7")
+offset_bottom = 140.0
+theme = ExtResource("3")
 horizontal_alignment = 1
 text = "QUIOSQUE COPACABANA"
 theme_override_font_sizes/font_size = 16
