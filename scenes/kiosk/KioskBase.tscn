@@ -1,0 +1,15 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="KioskBase" type="Node2D"]
+
+[node name="Structure" type="ColorRect" parent="."]
+offset_left = -60.0
+offset_top = -40.0
+offset_right = 60.0
+offset_bottom = 40.0
+color = Color(0.83, 0.65, 0.45, 1)
+
+[node name="Label" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -10.0
+text = "Quiosque"
