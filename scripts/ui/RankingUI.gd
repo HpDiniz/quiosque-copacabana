@@ -1,4 +1,4 @@
-extends Control
+extends PopupPanel
 
 func _ready() -> void:
 	var lbl := Label.new()

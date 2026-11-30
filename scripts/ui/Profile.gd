@@ -1,4 +1,4 @@
-extends Control
+extends PopupPanel
 
 var _name_edit: LineEdit
 var _lvl: Label

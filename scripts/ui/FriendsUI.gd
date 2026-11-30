@@ -1,4 +1,4 @@
-extends Control
+extends PopupPanel
 # FriendsUI: busca, lista amigos, solicitacoes
 
 func _ready() -> void:
