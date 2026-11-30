@@ -28,7 +28,9 @@ SaveManager="*res://scripts/autoload/SaveManager.gd"
 SocialManager="*res://scripts/autoload/SocialManager.gd"
 SupabaseClient="*res://scripts/autoload/SupabaseClient.gd"
 
-[rendering]
+[gui]
+
+theme/custom="res://resources/theme/Theme.tres"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
