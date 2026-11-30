@@ -1,21 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/customer_tourist.png" id="1"]
+[ext_resource type="Script" path="res://scripts/customers/Customer.gd" id="1"]
 
 [node name="Customer" type="Area2D"]
-
-[node name="Sprite" type="Sprite2D" parent="."]
-texture = ExtResource("1")
-scale = Vector2(0.5, 0.5)
-
-[node name="Label" type="Label" parent="."]
-offset_left = -20.0
-offset_top = -60.0
-text = "pedido"
-
-[node name="PatienceBar" type="ProgressBar" parent="."]
-offset_left = -30.0
-offset_top = -50.0
-offset_right = 30.0
-offset_bottom = -42.0
-value = 100.0
+script = ExtResource("1")

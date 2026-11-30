@@ -145,7 +145,7 @@ func _process(delta: float) -> void:
 			customers.erase(c)
 
 func _spawn_customer() -> void:
-	var c = CustomerScript.new()
+	var c = load("res://scenes/customer/Customer.tscn").instantiate()
 	var prod: String = GameState.unlocked_products.pick_random()
 	var cust_data: Dictionary = Content.customers.pick_random() if Content.customers.size() > 0 else {"patience":20.0,"pay_multiplier":1.0}
 	c.setup(prod, cust_data.get("patience", 20.0), cust_data.get("pay_multiplier", 1.0))
