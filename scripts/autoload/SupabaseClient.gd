@@ -33,10 +33,10 @@ func _save_tokens() -> void:
 		f.store_string(JSON.stringify({"access_token":access_token,"refresh_token":refresh_token}))
 		f.close()
 
-func sign_in_google() -> String:
-	# returns OAuth URL to open in browser; callback handling requires Android deep-link (not implemented)
+func sign_in_google() -> void:
 	var redirect := "com.openbot.quiosque://auth-callback"
-	return SUPABASE_URL + "/auth/v1/authorize?provider=google&redirect_to=" + redirect
+	var url := SUPABASE_URL + "/auth/v1/authorize?provider=google&redirect_to=" + redirect
+	OS.shell_open(url)
 
 func set_session(at: String, rt: String) -> void:
 	access_token = at
