@@ -19,7 +19,6 @@ var shop: Control
 var area_node: ColorRect
 
 func _ready() -> void:
-	_handle_deep_link()
 	var ShopScript = load("res://scripts/ui/Shop.gd")
 	shop = ShopScript.new()
 	add_child(shop)
@@ -176,11 +175,3 @@ func _refresh_selectors() -> void:
 				for pp in GameState.unlocked_products:
 					ch.add_item(pp)
 
-func _handle_deep_link() -> void:
-	# Android deep-link callback: extract tokens from intent data.
-	# NOTE: Godot 4.7 nao expoe get_intent() diretamente; requer plugin Android
-	# (AndroidRuntime + JavaClassWrapper) ou build custom. Stub: sem intent, nada faz.
-	if not OS.has_feature("android"):
-		return
-	# TODO: implementar via plugin Android custom (getActivity().getIntent().getDataString())
-	pass
