@@ -1,0 +1,37 @@
+sources:
+  kenney:
+    base_url: "https://kenney.nl/assets"
+    api: false
+    license_filter: ["CC0"]
+  itchio:
+    base_url: "https://itch.io/api/1"
+    api: true
+    license_filter: ["CC0", "MIT", "CC-BY"]
+  opengameart:
+    base_url: "https://opengameart.org"
+    api: false
+    license_filter: ["CC0", "CC-BY", "GPL"]
+  craftpix:
+    base_url: "https://craftpix.net"
+    api: false
+    license_filter: ["CC0", "Commercial Free"]
+categories:
+  - isometric_beach
+  - tropical_environment
+  - ocean_sand
+  - beach_kiosk
+  - restaurant_furniture
+  - kitchen_equipment
+  - food_sprites
+  - isometric_characters
+  - palm_trees
+  - beach_umbrellas
+  - copacabana_promenade
+output:
+  raw_dir: "tools/asset_manager/assets/raw"
+  processed_dir: "tools/asset_manager/assets/processed"
+  metadata_file: "tools/asset_manager/assets/processed/metadata.json"
+tools:
+  curl: "curl"
+  7zip: "7z"
+  python: "python3"
