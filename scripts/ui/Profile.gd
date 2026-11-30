@@ -21,6 +21,12 @@ func _ready() -> void:
 	vbox.add_child(_xp)
 	_coins = Label.new()
 	vbox.add_child(_coins)
+	# Login Google (only in local mode)
+	if SupabaseClient.mode == SupabaseClient.Mode.LOCAL:
+		var login_btn := Button.new()
+		login_btn.text = "Login Google"
+		login_btn.pressed.connect(func(): SupabaseClient.sign_in_google())
+		vbox.add_child(login_btn)
 	var close := Button.new()
 	close.text = "Fechar"
 	close.pressed.connect(queue_free)
