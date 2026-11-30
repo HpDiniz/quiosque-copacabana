@@ -33,3 +33,15 @@ Pendente: deep-link Android (intent-filter no manifest) para callback OAuth; req
 - iOS não incluído.
 - Amizades/ranking/IAP fora do escopo.
 - Supabase requer credenciais externas.
+
+## Fase 3 - Deploy
+### Edge function
+```
+supabase functions deploy help_friend --project-ref <ref>
+```
+### Android deep-link
+Custom template em `android_build/AndroidManifest.xml` com intent-filter scheme `com.openbot.quiosque` host `auth-callback`.
+### Device test
+```
+bash scripts/device_test.sh
+```
