@@ -177,34 +177,10 @@ func _refresh_selectors() -> void:
 					ch.add_item(pp)
 
 func _handle_deep_link() -> void:
-	# Android deep-link callback: extract tokens from intent data
+	# Android deep-link callback: extract tokens from intent data.
+	# NOTE: Godot 4.7 nao expoe get_intent() diretamente; requer plugin Android
+	# (AndroidRuntime + JavaClassWrapper) ou build custom. Stub: sem intent, nada faz.
 	if not OS.has_feature("android"):
 		return
-	var intent = null
-	# Godot 4 Android: get_intent via Engine singleton
-	if Engine.has_singleton("GodotAndroid"):
-		var ga = Engine.get_singleton("GodotAndroid")
-		if ga and ga.has_method("get_intent"):
-			intent = ga.get_intent()
-	if intent == null:
-		return
-	var data: String = ""
-	if intent.has_method("get_data_string"):
-		data = intent.get_data_string()
-	if data == "" or not data.begins_with("com.openbot.quiosque://auth-callback"):
-		return
-	var uri := data.replace("com.openbot.quiosque://auth-callback#", "")
-	var params := uri.split("&")
-	var at := ""
-	var rt := ""
-	for p in params:
-		var kv := p.split("=")
-		if kv.size() == 2:
-			match kv[0]:
-				"access_token":
-					at = kv[1]
-				"refresh_token":
-					rt = kv[1]
-	if at != "":
-		SupabaseClient.set_session(at, rt)
-		print("OAuth session set via deep-link")
+	# TODO: implementar via plugin Android custom (getActivity().getIntent().getDataString())
+	pass
