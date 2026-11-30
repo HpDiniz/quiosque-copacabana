@@ -31,5 +31,7 @@ default_font = ExtResource("1_font")
 default_font_size = 16
 Panel/styles/panel = SubResource("StyleBoxFlat_panel")
 Button/styles/normal = SubResource("StyleBoxFlat_button")
+Button/constants/hover_scale = 1.05
+Button/constants/pressed_scale = 0.98
 EOF
 echo done
