@@ -28,7 +28,7 @@ func _ready() -> void:
 	var menu := Button.new()
 	menu.text = "Loja"
 	menu.position = Vector2(980, 10)
-	menu.pressed.connect(func(): shop.visible = not shop.visible)
+	menu.pressed.connect(func(): shop.popup_centered())
 	var profile := Button.new()
 	profile.text = "Perfil"
 	profile.position = Vector2(880, 10)
