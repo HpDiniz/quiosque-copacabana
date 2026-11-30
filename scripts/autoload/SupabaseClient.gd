@@ -111,8 +111,21 @@ func end_visit(_visit_id: String) -> void:
 func fetch_visited_kiosk(_host_id: String) -> Dictionary:
 	return {}
 
-func help_friend(_host_id: String, _action_type: String) -> Dictionary:
-	return {"allowed": true, "cooldown_remaining_sec": 0, "effect": {}}
+func help_friend(host_id: String, action_type: String) -> Dictionary:
+	if mode == Mode.LOCAL:
+		return {"allowed": true, "cooldown_remaining_sec": 0, "effect": {}}
+	var url := SUPABASE_URL + "/functions/v1/help_friend"
+	var body := JSON.stringify({"helper_id": GameState.player_id, "host_id": host_id, "action_type": action_type})
+	var err := _http.request(url, _headers(), HTTPClient.METHOD_POST, body)
+	if err != OK:
+		return {"allowed": false, "cooldown_remaining_sec": 0, "effect": {}}
+	var res = await _http.request_completed
+	if res[0] != 0 or res[1] < 200 or res[1] >= 300:
+		return {"allowed": false, "cooldown_remaining_sec": 0, "effect": {}}
+	var parsed = JSON.parse_string(res[3].get_string_from_utf8())
+	if typeof(parsed) == TYPE_DICTIONARY:
+		return parsed
+	return {"allowed": false, "cooldown_remaining_sec": 0, "effect": {}}
 
 func fetch_ranking(_limit: int, _offset: int) -> Array:
 	return []
