@@ -4,6 +4,7 @@ func test_buy_speed() -> void:
 	var shop = load("res://scripts/ui/Shop.gd").new()
 	add_child_autofree(shop)
 	var btn := Button.new()
+	add_child_autofree(btn)
 	GameState.purchased_upgrades = []
 	GameState.coins = 500
 	shop._buy({"id":"velocidade","cost":150,"effect":"speed","value":0.2}, btn)
@@ -18,6 +19,7 @@ func test_expand() -> void:
 	var shop = load("res://scripts/ui/Shop.gd").new()
 	add_child_autofree(shop)
 	var btn := Button.new()
+	add_child_autofree(btn)
 	GameState.expansion_bought = false
 	GameState.coins = 1000
 	shop._expand(btn)
