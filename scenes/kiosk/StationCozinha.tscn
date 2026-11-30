@@ -1,13 +1,17 @@
-[gd_scene load_steps=1 format=3]
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/station_cooking.png" id="1"]
 
 [node name="StationCozinha" type="Node2D"]
 
-[node name="Sprite" type="ColorRect" parent="."]
-offset_left = -30.0
-offset_top = -20.0
-offset_right = 30.0
-offset_bottom = 20.0
-color = Color(0.9, 0.5, 0.2, 1)
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1")
+scale = Vector2(0.5, 0.5)
+
+[node name="Vapor" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 8
+lifetime = 1.0
 
 [node name="Progress" type="ProgressBar" parent="."]
 offset_left = -30.0
@@ -15,3 +19,10 @@ offset_top = -30.0
 offset_right = 30.0
 offset_bottom = -22.0
 value = 0.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+
+[node name="Label" type="Label" parent="."]
+offset_left = -30.0
+offset_top = 25.0
+text = "cozinha"
