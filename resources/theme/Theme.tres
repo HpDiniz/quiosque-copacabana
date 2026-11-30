@@ -26,6 +26,86 @@ corner_radius_top_right = 6
 corner_radius_bottom_left = 6
 corner_radius_bottom_right = 6
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_panel"]
+bg_color = Color(0.55, 0.35, 0.2, 0.95)
+border_color = Color(0.35, 0.2, 0.1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_top = 8
+content_margin_bottom = 8
+content_margin_left = 12
+content_margin_right = 12
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_offset = Vector2(2, 2)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_button"]
+bg_color = Color(0.5, 0.3, 0.15, 1)
+border_color = Color(0.3, 0.15, 0.05, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+content_margin_top = 12
+content_margin_bottom = 12
+content_margin_left = 16
+content_margin_right = 16
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_offset = Vector2(2, 3)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_button_hover"]
+bg_color = Color(0.6, 0.38, 0.18, 1)
+border_color = Color(0.35, 0.2, 0.08, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+content_margin_top = 12
+content_margin_bottom = 12
+content_margin_left = 16
+content_margin_right = 16
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_offset = Vector2(3, 4)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_button_pressed"]
+bg_color = Color(0.4, 0.22, 0.1, 1)
+border_color = Color(0.25, 0.12, 0.04, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+content_margin_top = 12
+content_margin_bottom = 12
+content_margin_left = 16
+content_margin_right = 16
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_offset = Vector2(1, 1)
+shadow_size = 2
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 16
@@ -33,5 +113,7 @@ Panel/styles/panel = SubResource("StyleBoxFlat_panel")
 Button/styles/normal = SubResource("StyleBoxFlat_button")
 Button/constants/hover_scale = 1.05
 Button/constants/pressed_scale = 0.98
-EOF
-echo done
+Panel/styles/panel = SubResource("StyleBoxFlat_hud_panel")
+Button/styles/normal = SubResource("StyleBoxFlat_menu_button")
+Button/styles/hover = SubResource("StyleBoxFlat_menu_button_hover")
+Button/styles/pressed = SubResource("StyleBoxFlat_menu_button_pressed")

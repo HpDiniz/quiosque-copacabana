@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/products/food_tropical_32x32.png" id="1"]
 [ext_resource type="Script" path="res://scripts/customers/Customer.gd" id="2"]
@@ -7,18 +7,18 @@
 [node name="Customer" type="Area2D"]
 script = ExtResource("2")
 
-[node name="Body" type="Sprite2D" parent="."]
+[node name="Body" type="AnimatedSprite2D" parent="."]
 texture = ExtResource("1")
 region_enabled = true
 region_rect = Rect2(0, 0, 32, 32)
-scale = Vector2(1.5, 1.5)
+scale = Vector2(2.0, 2.0)
 offset = Vector2(16, 32)
 
 [node name="Accessory" type="Sprite2D" parent="."]
 texture = ExtResource("3")
 region_enabled = true
 region_rect = Rect2(0, 0, 48, 48)
-position = Vector2(-10, -40)
+position = Vector2(-10, -50)
 scale = Vector2(0.5, 0.5)
 offset = Vector2(24, 24)
 
@@ -26,15 +26,15 @@ offset = Vector2(24, 24)
 
 [node name="Label" type="Label" parent="."]
 offset_left = -30.0
-offset_top = -70.0
+offset_top = -80.0
 offset_right = 30.0
-offset_bottom = -50.0
+offset_bottom = -60.0
 horizontal_alignment = 1
 text = "🌊"
 
 [node name="PatienceBar" type="ProgressBar" parent="."]
 offset_left = -30.0
-offset_top = -50.0
+offset_top = -55.0
 offset_right = 30.0
-offset_bottom = -42.0
+offset_bottom = -47.0
 value = 100.0

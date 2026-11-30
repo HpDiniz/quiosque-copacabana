@@ -11,11 +11,12 @@ var patience: float = 30.0
 var pay_mult: float = 1.0
 var max_patience: float = 30.0
 
-var body_sprite: Sprite2D
+var body_sprite: AnimatedSprite2D
 var accessory_sprite: Sprite2D
 var label: Label
 var patience_bar: ProgressBar
 var anim_player: AnimationPlayer
+var current_anim: String = "idle"
 
 func setup(product_id: String, patience_base: float, pay_mult_base: float, cust_type: int = 0) -> void:
 	customer_type = cust_type
@@ -48,9 +49,8 @@ func _ready() -> void:
 func _setup_appearance() -> void:
 	var food_sheet = load("res://assets/sprites/products/food_tropical_32x32.png")
 	if body_sprite and food_sheet:
-		body_sprite.texture = food_sheet
-		body_sprite.region_enabled = true
-		body_sprite.region_rect = _get_body_region()
+		body_sprite.sprite_frames = _create_sprite_frames(food_sheet)
+		_play_anim("idle")
 	
 	if accessory_sprite:
 		accessory_sprite.texture = load("res://assets/sprites/props/umbrella_striped_beach.png")
@@ -83,9 +83,14 @@ func _get_emoji_for_product(product_id: String) -> String:
 		_: return "🍽️"
 
 func _process(delta: float) -> void:
-	patience -= delta * Content.balance.get("patience_decay",1.0)
+	patience -= delta * Content.balance.get("patience_decay", 1.0)
 	if patience_bar:
 		patience_bar.value = clamp(patience / max_patience * 100, 0.0, 100.0)
+	# Update animation based on patience
+	if patience < max_patience * 0.3 and current_anim != "angry":
+		_play_anim("angry")
+	elif patience >= max_patience * 0.3 and current_anim == "angry":
+		_play_anim("idle")
 	if patience <= 0:
 		left_angry.emit()
 		queue_free()
@@ -95,14 +100,66 @@ func _on_input_event(_viewport, event, _shape_idx) -> void:
 		try_serve()
 
 func try_serve() -> bool:
-	if GameState.inventory.get(wanted,0) > 0:
+	if GameState.inventory.get(wanted, 0) > 0:
 		GameState.inventory[wanted] -= 1
 		var price := int(Economy.sell_price(wanted) * pay_mult)
 		GameState.add_coins(price)
 		GameState.add_xp(Economy.xp_reward(wanted))
+		_play_anim("happy")
 		served.emit(wanted)
 		if get_tree():
 			await get_tree().create_timer(0.5).timeout
 		queue_free()
 		return true
 	return false
+
+func _play_anim(anim_name: String) -> void:
+	if anim_player and anim_player.has_animation(anim_name):
+		anim_player.play(anim_name)
+		current_anim = anim_name
+	elif body_sprite and anim_name in ["walk", "idle", "happy", "angry"]:
+		body_sprite.play(anim_name)
+		current_anim = anim_name
+
+func _create_sprite_frames(texture: Texture2D) -> SpriteFrames:
+	var frames = SpriteFrames.new()
+	var w = 32
+	var h = 32
+	
+	# idle frame (0,0)
+	frames.add_animation("idle")
+	frames.set_animation_loop("idle", true)
+	var at_idle = AtlasTexture.new()
+	at_idle.set("texture", texture)
+	at_idle.region = Rect2(0, 0, w, h)
+	frames.add_frame("idle", at_idle, 1.0)
+	
+	# walk frames (32,0), (64,0) - two step frames
+	frames.add_animation("walk")
+	frames.set_animation_loop("walk", true)
+	var at_walk1 = AtlasTexture.new()
+	at_walk1.set("texture", texture)
+	at_walk1.region = Rect2(32, 0, w, h)
+	frames.add_frame("walk", at_walk1, 0.3)
+	var at_walk2 = AtlasTexture.new()
+	at_walk2.set("texture", texture)
+	at_walk2.region = Rect2(64, 0, w, h)
+	frames.add_frame("walk", at_walk2, 0.3)
+	
+	# happy frame (96,0)
+	frames.add_animation("happy")
+	frames.set_animation_loop("happy", false)
+	var at_happy = AtlasTexture.new()
+	at_happy.set("texture", texture)
+	at_happy.region = Rect2(96, 0, w, h)
+	frames.add_frame("happy", at_happy, 0.5)
+	
+	# angry frame (128,0)
+	frames.add_animation("angry")
+	frames.set_animation_loop("angry", true)
+	var at_angry = AtlasTexture.new()
+	at_angry.set("texture", texture)
+	at_angry.region = Rect2(128, 0, w, h)
+	frames.add_frame("angry", at_angry, 0.5)
+	
+	return frames

@@ -8,9 +8,9 @@ var customers: Array = []
 var customer_timer: float = 0.0
 var spawn_interval: float = 6.0
 
-@onready var hud_coins_label = $UI/HUD/Coins/CoinsLabel
-@onready var hud_xp_label = $UI/HUD/XP/XPLabel
-@onready var hud_level_label = $UI/HUD/Level/LevelLabel
+@onready var hud_coins_label = $UI/HUD/Coins/CoinPanel/CoinsHBox/CoinsLabel
+@onready var hud_xp_label = $UI/HUD/XP/XPPanel/XPHBox/XPLabel
+@onready var hud_level_label = $UI/HUD/Level/LevelPanel/LevelHBox/LevelLabel
 
 var lost_customers: int = 0
 
