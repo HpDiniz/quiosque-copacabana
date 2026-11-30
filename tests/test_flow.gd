@@ -1,7 +1,6 @@
 extends GutTest
 
 const StationScript = preload("res://scripts/production/Station.gd")
-const CustomerScript = preload("res://scripts/customers/Customer.gd")
 
 func test_production_time_then_inventory() -> void:
 	GameState.inventory = {}
@@ -20,9 +19,10 @@ func test_customer_serve_pays() -> void:
 	GameState.inventory = {"agua_coco": 1}
 	GameState.coins = 0
 	GameState.xp = 0
-	var c = CustomerScript.new()
+	var c = load("res://scenes/customer/Customer.tscn").instantiate()
+	add_child_autofree(c)
 	c.setup("agua_coco", 30.0, 1.0)
-	var ok := c.try_serve()
+	var ok := await c.try_serve()
 	assert_true(ok)
 	assert_eq(GameState.coins, Economy.sell_price("agua_coco"))
 	assert_eq(GameState.xp, Economy.xp_reward("agua_coco"))
@@ -31,7 +31,8 @@ func test_customer_serve_pays() -> void:
 func test_customer_no_patience_no_pay() -> void:
 	GameState.inventory = {"agua_coco": 1}
 	GameState.coins = 0
-	var c = CustomerScript.new()
+	var c = load("res://scenes/customer/Customer.tscn").instantiate()
+	add_child_autofree(c)
 	c.setup("agua_coco", 0.01, 1.0)
 	# deplete patience
 	c._process(1.0)

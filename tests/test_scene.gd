@@ -11,12 +11,12 @@ func test_main_scene_opens() -> void:
 func test_customer_screentouch_serves() -> void:
 	GameState.inventory = {"agua_coco": 1}
 	GameState.coins = 0
-	var CustomerScript = load("res://scripts/customers/Customer.gd")
-	var c = CustomerScript.new()
+	var c = load("res://scenes/customer/Customer.tscn").instantiate()
 	add_child_autofree(c)
 	c.setup("agua_coco", 30.0, 1.0)
 	var ev := InputEventScreenTouch.new()
 	ev.pressed = true
 	ev.position = Vector2.ZERO
 	c._on_input_event(null, ev, 0)
+	await get_tree().process_frame
 	assert_gt(GameState.coins, 0)

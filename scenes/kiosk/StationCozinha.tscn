@@ -1,28 +1,77 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=8 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/station_cooking.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/station/barrels_stack.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/station/crates_pile.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/station/fish_drying_rack.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/station/bell_harbor.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/station/barrel_pirate_hat.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/torch_tiki.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/hammock.png" id="7"]
 
 [node name="StationCozinha" type="Node2D"]
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Stove" type="Sprite2D" parent="."]
 texture = ExtResource("1")
-scale = Vector2(0.5, 0.5)
+position = Vector2(-60, -20)
+scale = Vector2(0.3, 0.3)
+offset = Vector2(128, 128)
 
-[node name="Vapor" type="CPUParticles2D" parent="."]
+[node name="Fridge" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+position = Vector2(60, -30)
+scale = Vector2(0.25, 0.25)
+offset = Vector2(128, 128)
+
+[node name="DisplayCase" type="Sprite2D" parent="."]
+texture = ExtResource("3")
+position = Vector2(0, 40)
+scale = Vector2(0.35, 0.35)
+offset = Vector2(128, 128)
+
+[node name="PrepTable" type="Sprite2D" parent="."]
+texture = ExtResource("5")
+position = Vector2(-80, 50)
+scale = Vector2(0.4, 0.4)
+offset = Vector2(64, 64)
+
+[node name="Bell" type="Sprite2D" parent="."]
+texture = ExtResource("4")
+position = Vector2(80, -40)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(32, 32)
+
+[node name="Torch1" type="Sprite2D" parent="."]
+texture = ExtResource("6")
+position = Vector2(-100, -60)
+scale = Vector2(0.6, 0.6)
+offset = Vector2(16, 16)
+
+[node name="Torch2" type="Sprite2D" parent="."]
+texture = ExtResource("6")
+position = Vector2(100, -60)
+scale = Vector2(0.6, 0.6)
+offset = Vector2(16, 16)
+
+[node name="Vapor" type="CPUParticles2D" parent="Stove"]
 emitting = false
 amount = 8
 lifetime = 1.0
+position = Vector2(0, -30)
 
 [node name="Progress" type="ProgressBar" parent="."]
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = -22.0
+offset_left = -40.0
+offset_top = -50.0
+offset_right = 40.0
+offset_bottom = -42.0
 value = 0.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 
 [node name="Label" type="Label" parent="."]
-offset_left = -30.0
-offset_top = 25.0
-text = "cozinha"
+offset_left = -40.0
+offset_top = 30.0
+offset_right = 40.0
+offset_bottom = 50.0
+horizontal_alignment = 1
+text = "COZINHA"
+theme_override_font_sizes/font_size = 14

@@ -8,52 +8,16 @@ var customers: Array = []
 var customer_timer: float = 0.0
 var spawn_interval: float = 6.0
 
-@onready var hud_coins = $UI/HUD/Coins
-@onready var hud_xp = $UI/HUD/XP
-@onready var hud_level = $UI/HUD/Level
-@onready var hud_lost = $UI/HUD/Lost
+@onready var hud_coins_label = $UI/HUD/Coins/CoinsLabel
+@onready var hud_xp_label = $UI/HUD/XP/XPLabel
+@onready var hud_level_label = $UI/HUD/Level/LevelLabel
 
 var lost_customers: int = 0
 
-var shop: PopupPanel
-var area_node: ColorRect
-
 func _ready() -> void:
 	_handle_deep_link()
-	var ShopScript = load("res://scripts/ui/Shop.gd")
-	shop = ShopScript.new()
-	add_child(shop)
 	_build_quiosque()
-	shop.area_ref = area_node
-	var menu := Button.new()
-	menu.text = "Loja"
-	menu.position = Vector2(980, 10)
-	menu.pressed.connect(func(): shop.popup_centered())
-	var profile := Button.new()
-	profile.text = "Perfil"
-	profile.position = Vector2(880, 10)
-	profile.pressed.connect(func():
-		var p = load("res://scripts/ui/Profile.gd").new()
-		p.popup_centered()
-	)
-	$UI.add_child(profile)
-	# social buttons
-	var friends_btn := Button.new()
-	friends_btn.text = "Amigos"
-	friends_btn.position = Vector2(780, 10)
-	friends_btn.pressed.connect(func():
-		var f = load("res://scripts/ui/FriendsUI.gd").new()
-		f.popup_centered()
-	)
-	$UI.add_child(friends_btn)
-	var rank_btn := Button.new()
-	rank_btn.text = "Ranking"
-	rank_btn.position = Vector2(680, 10)
-	rank_btn.pressed.connect(func():
-		var r = load("res://scripts/ui/RankingUI.gd").new()
-		r.popup_centered()
-	)
-	$UI.add_child(rank_btn)
+	_setup_menu_buttons()
 	GameState.coins_changed.connect(_on_coins)
 	GameState.xp_changed.connect(_on_xp)
 	GameState.level_changed.connect(_on_level)
@@ -61,6 +25,24 @@ func _ready() -> void:
 	_on_coins(GameState.coins)
 	_on_xp(GameState.xp)
 	_on_level(GameState.level)
+
+func _setup_menu_buttons() -> void:
+	var btn_shop = $UI/HUD/MenuButtons/BtnShop
+	var btn_profile = $UI/HUD/MenuButtons/BtnProfile
+	var btn_friends = $UI/HUD/MenuButtons/BtnFriends
+	var btn_ranking = $UI/HUD/MenuButtons/BtnRanking
+	var btn_visit = $UI/HUD/MenuButtons/BtnVisit
+	
+	btn_shop.pressed.connect(func(): _open_dialog("Shop"))
+	btn_profile.pressed.connect(func(): _open_dialog("Profile"))
+	btn_friends.pressed.connect(func(): _open_dialog("FriendsUI"))
+	btn_ranking.pressed.connect(func(): _open_dialog("RankingUI"))
+	btn_visit.pressed.connect(func(): _open_dialog("VisitKioskUI"))
+
+func _open_dialog(dialog_name: String) -> void:
+	var dialog_script = load("res://scripts/ui/%s.gd" % dialog_name)
+	var dialog = dialog_script.new()
+	dialog.popup_centered()
 
 func _build_quiosque() -> void:
 	var kiosk = load("res://scenes/kiosk/KioskBase.tscn").instantiate()
@@ -81,9 +63,12 @@ func _build_quiosque() -> void:
 	if GameState.expansion_bought:
 		area.visible = false
 	add_child(area)
-	area_node = area
+	
+	var ShopScript = load("res://scripts/ui/Shop.gd")
+	var shop = ShopScript.new()
 	shop.area_ref = area
 	shop.quiosque_ref = kiosk
+	add_child(shop)
 
 func _make_station(id: String, pos: Vector2) -> Node2D:
 	var n := Node2D.new()
@@ -145,22 +130,22 @@ func _spawn_customer() -> void:
 	var c = load("res://scenes/customer/Customer.tscn").instantiate()
 	var prod: String = GameState.unlocked_products.pick_random()
 	var cust_data: Dictionary = Content.customers.pick_random() if Content.customers.size() > 0 else {"patience":20.0,"pay_multiplier":1.0}
-	c.setup(prod, cust_data.get("patience", 20.0), cust_data.get("pay_multiplier", 1.0))
-	c.position = Vector2(200, 1200)
+	# Pick random customer type (0=Tourist, 1=Local, 2=Surfer, 3=Family)
+	var cust_type = randi() % 4
+	c.setup(prod, cust_data.get("patience", 20.0), cust_data.get("pay_multiplier", 1.0), cust_type)
+	c.position = Vector2(200 + randi() % 600, 1200)
 	c.left_angry.connect(func(): _on_customer_left())
 	add_child(c)
 	customers.append(c)
 
 func _on_coins(v):
-	if hud_coins: hud_coins.text = "Moedas: %d" % v
+	if hud_coins_label: hud_coins_label.text = "%d" % v
 func _on_xp(v):
-	if hud_xp: hud_xp.text = "XP: %d" % v
+	if hud_xp_label: hud_xp_label.text = "%d" % v
 func _on_level(v):
-	if hud_level: hud_level.text = "Nivel: %d" % v
+	if hud_level_label: hud_level_label.text = "%d" % v
 func _on_customer_left() -> void:
 	lost_customers += 1
-	if hud_lost:
-		hud_lost.text = "Perdidos: %d" % lost_customers
 
 func _refresh_selectors() -> void:
 	for n in stations_nodes:
@@ -171,6 +156,5 @@ func _refresh_selectors() -> void:
 					ch.add_item(pp)
 
 func _handle_deep_link() -> void:
-	# Android deep-link callback: extract tokens from intent data (stub)
 	if OS.has_feature("android"):
 		pass
