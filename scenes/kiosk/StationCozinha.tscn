@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/station/barrels_stack.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/station/crates_pile.png" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/station/barrel_pirate_hat.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/torch_tiki.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/hammock.png" id="7"]
+[ext_resource type="Theme" path="res://resources/theme/Theme.tres" id="8"]
 
 [node name="StationCozinha" type="Node2D"]
 
@@ -67,7 +68,13 @@ value = 0.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 
+[node name="ProductIcon" type="Sprite2D" parent="."]
+position = Vector2(0, -90)
+scale = Vector2(1.5, 1.5)
+visible = false
+
 [node name="Label" type="Label" parent="."]
+theme = ExtResource("8")
 offset_left = -40.0
 offset_top = 30.0
 offset_right = 40.0
@@ -75,3 +82,4 @@ offset_bottom = 50.0
 horizontal_alignment = 1
 text = "COZINHA"
 theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.24, 0.15, 0.14, 1)

@@ -23,7 +23,7 @@ func _ready() -> void:
 	vbox.add_child(_coins)
 	var close := Button.new()
 	close.text = "Fechar"
-	close.pressed.connect(queue_free)
+	close.pressed.connect(hide)
 	vbox.add_child(close)
 	_refresh()
 	GameState.state_changed.connect(_refresh)

@@ -2,11 +2,17 @@ extends Node2D
 
 const StationScript = preload("res://scripts/production/Station.gd")
 const CustomerScript = preload("res://scripts/customers/Customer.gd")
+const ProductIcons = preload("res://scripts/ui/ProductIcons.gd")
 
 var stations_nodes: Array = []
 var customers: Array = []
 var customer_timer: float = 0.0
 var spawn_interval: float = 6.0
+
+var kiosk_ref: Node = null
+var expansion_area: ColorRect = null
+# one live instance per dialog: reopened instead of rebuilt (no duplicate signals)
+var dialog_instances: Dictionary = {}
 
 @onready var hud_coins_label = $UI/HUD/Coins/CoinPanel/CoinsHBox/CoinsLabel
 @onready var hud_xp_label = $UI/HUD/XP/XPPanel/XPHBox/XPLabel
@@ -27,11 +33,11 @@ func _ready() -> void:
 	_on_level(GameState.level)
 
 func _setup_menu_buttons() -> void:
-	var btn_shop = $UI/HUD/MenuButtons/BtnShop
-	var btn_profile = $UI/HUD/MenuButtons/BtnProfile
-	var btn_friends = $UI/HUD/MenuButtons/BtnFriends
-	var btn_ranking = $UI/HUD/MenuButtons/BtnRanking
-	var btn_visit = $UI/HUD/MenuButtons/BtnVisit
+	var btn_shop = $UI/MenuButtons/BtnShop
+	var btn_profile = $UI/MenuButtons/BtnProfile
+	var btn_friends = $UI/MenuButtons/BtnFriends
+	var btn_ranking = $UI/MenuButtons/BtnRanking
+	var btn_visit = $UI/MenuButtons/BtnVisit
 	
 	btn_shop.pressed.connect(func(): _open_dialog("Shop"))
 	btn_profile.pressed.connect(func(): _open_dialog("Profile"))
@@ -40,14 +46,26 @@ func _setup_menu_buttons() -> void:
 	btn_visit.pressed.connect(func(): _open_dialog("VisitKioskUI"))
 
 func _open_dialog(dialog_name: String) -> void:
-	var dialog_script = load("res://scripts/ui/%s.gd" % dialog_name)
-	var dialog = dialog_script.new()
-	dialog.popup_centered()
+	var path := "res://scripts/ui/%s.gd" % dialog_name
+	if not ResourceLoader.exists(path):
+		push_warning("Dialog not found: %s" % dialog_name)
+		return
+	var dialog = dialog_instances.get(dialog_name)
+	if dialog == null or not is_instance_valid(dialog):
+		dialog = load(path).new()
+		if dialog_name == "Shop":
+			dialog.quiosque_ref = kiosk_ref
+			dialog.area_ref = expansion_area
+		# a PopupPanel only opens when it is inside the scene tree
+		add_child(dialog)
+		dialog_instances[dialog_name] = dialog
+	dialog.popup_centered(Vector2i(480, 420))
 
 func _build_quiosque() -> void:
 	var kiosk = load("res://scenes/kiosk/KioskBase.tscn").instantiate()
 	kiosk.position = Vector2(540, 960)
 	add_child(kiosk)
+	kiosk_ref = kiosk
 	for i in range(3):
 		var sid := "cozinha%d" % (i+1)
 		var st_scene = load("res://scenes/kiosk/StationCozinha.tscn")
@@ -55,6 +73,7 @@ func _build_quiosque() -> void:
 		st_node.position = Vector2(300 + i*240, 700)
 		add_child(st_node)
 		stations_nodes.append(st_node)
+		_add_station_controls(st_node, sid)
 	# expansion area
 	var area := ColorRect.new()
 	area.size = Vector2(200,200)
@@ -63,12 +82,31 @@ func _build_quiosque() -> void:
 	if GameState.expansion_bought:
 		area.visible = false
 	add_child(area)
-	
-	var ShopScript = load("res://scripts/ui/Shop.gd")
-	var shop = ShopScript.new()
-	shop.area_ref = area
-	shop.quiosque_ref = kiosk
-	add_child(shop)
+	expansion_area = area
+
+func _add_station_controls(st_node: Node2D, station_id: String) -> void:
+	var logic = StationScript.new()
+	logic.name = "StationLogic"
+	logic.station_id = station_id
+	var data = GameState.stations.get(station_id, {})
+	logic.level = int(data.get("level", 1))
+	st_node.add_child(logic)
+	var opt := OptionButton.new()
+	opt.position = Vector2(-70, 90)
+	opt.custom_minimum_size = Vector2(140, 60)
+	opt.theme_type_variation = "Menu"
+	for p in GameState.unlocked_products:
+		opt.add_item(p)
+		opt.set_item_icon(opt.item_count - 1, ProductIcons.atlas_for(p))
+	opt.item_selected.connect(func(idx): _set_station_product(st_node, opt.get_item_text(idx)))
+	st_node.add_child(opt)
+	var btn := Button.new()
+	btn.text = "Produzir"
+	btn.position = Vector2(-70, 160)
+	btn.custom_minimum_size = Vector2(140, 60)
+	btn.theme_type_variation = "Menu"
+	btn.pressed.connect(func(): _enqueue_product(st_node, station_id))
+	st_node.add_child(btn)
 
 func _make_station(id: String, pos: Vector2) -> Node2D:
 	var n := Node2D.new()
@@ -114,7 +152,9 @@ func _enqueue_product(st, station_id: String) -> void:
 	if not GameState.unlocked_stations.has(station_id):
 		return
 	var prod: String = station_product.get(st, GameState.unlocked_products[0])
-	st.enqueue(prod)
+	var logic = st.get_node_or_null("StationLogic")
+	if logic:
+		logic.enqueue(prod)
 
 func _process(delta: float) -> void:
 	customer_timer += delta
@@ -154,6 +194,7 @@ func _refresh_selectors() -> void:
 				ch.clear()
 				for pp in GameState.unlocked_products:
 					ch.add_item(pp)
+					ch.set_item_icon(ch.item_count - 1, ProductIcons.atlas_for(pp))
 
 func _handle_deep_link() -> void:
 	if OS.has_feature("android"):

@@ -1,9 +1,12 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/kiosk/hut_bamboo.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/kiosk/shelter_thatched.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/umbrella_striped_beach.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/kiosk/raft_bamboo.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kiosk_base.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/kiosk_awning.png" id="6"]
+[ext_resource type="Theme" path="res://resources/theme/Theme.tres" id="7"]
 
 [node name="KioskBase" type="Node2D"]
 
@@ -31,18 +34,23 @@ position = Vector2(-20, 60)
 scale = Vector2(0.5, 0.5)
 offset = Vector2(160, 80)
 
-[node name="Counter" type="ColorRect" parent="."]
-offset_left = -50.0
-offset_top = 30.0
-offset_right = 50.0
-offset_bottom = 50.0
-color = Color(0.55, 0.35, 0.2, 1)
+[node name="KioskBaseSprite" type="Sprite2D" parent="."]
+texture = ExtResource("5")
+position = Vector2(0, 10)
+scale = Vector2(0.6, 0.6)
+
+[node name="KioskAwning" type="Sprite2D" parent="."]
+texture = ExtResource("6")
+position = Vector2(0, -110)
+scale = Vector2(0.6, 0.6)
 
 [node name="Label" type="Label" parent="."]
-offset_left = -40.0
-offset_top = -100.0
-offset_right = 40.0
-offset_bottom = -80.0
+offset_left = -90.0
+offset_top = -160.0
+offset_right = 90.0
+offset_bottom = -130.0
+theme = ExtResource("7")
 horizontal_alignment = 1
 text = "QUIOSQUE COPACABANA"
 theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.24, 0.15, 0.14, 1)

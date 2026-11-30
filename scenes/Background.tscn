@@ -14,25 +14,33 @@
 
 [node name="Background" type="ParallaxBackground"]
 
-[node name="SkyFar" type="ParallaxLayer" parent="."]
-motion_scale = Vector2(0.05, 0.05)
+[node name="SkyRect" type="ColorRect" parent="."]
+offset_right = 1080.0
+offset_bottom = 200.0
+color = Color(0.5, 0.78, 0.91, 1)
 
-[node name="SkySprite" type="Sprite2D" parent="SkyFar"]
-texture = ExtResource("1")
-region_enabled = true
-region_rect = Rect2(0, 0, 360, 120)
-position = Vector2(540, 180)
-scale = Vector2(3, 4)
+[node name="SeaFill" type="TextureRect" parent="."]
+offset_left = 0.0
+offset_top = 200.0
+offset_right = 1080.0
+offset_bottom = 520.0
+texture = ExtResource("10")
+stretch_mode = 1
 
-[node name="OceanFar" type="ParallaxLayer" parent="."]
-motion_scale = Vector2(0.15, 0.15)
+[node name="SandFill" type="TextureRect" parent="."]
+offset_left = 0.0
+offset_top = 520.0
+offset_right = 1080.0
+offset_bottom = 1500.0
+texture = ExtResource("9")
+stretch_mode = 1
 
-[node name="OceanSprite" type="Sprite2D" parent="OceanFar"]
-texture = ExtResource("1")
-region_enabled = true
-region_rect = Rect2(0, 120, 360, 80)
-position = Vector2(540, 350)
-scale = Vector2(3, 3)
+[node name="CalcadaoFill" type="ColorRect" parent="."]
+offset_left = 0.0
+offset_top = 1500.0
+offset_right = 1080.0
+offset_bottom = 1920.0
+color = Color(0.9, 0.88, 0.83, 1)
 
 [node name="BeachMid" type="ParallaxLayer" parent="."]
 motion_scale = Vector2(0.4, 0.4)

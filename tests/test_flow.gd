@@ -22,7 +22,7 @@ func test_customer_serve_pays() -> void:
 	var c = load("res://scenes/customer/Customer.tscn").instantiate()
 	add_child_autofree(c)
 	c.setup("agua_coco", 30.0, 1.0)
-	var ok := await c.try_serve()
+	var ok: bool = await c.try_serve()
 	assert_true(ok)
 	assert_eq(GameState.coins, Economy.sell_price("agua_coco"))
 	assert_eq(GameState.xp, Economy.xp_reward("agua_coco"))

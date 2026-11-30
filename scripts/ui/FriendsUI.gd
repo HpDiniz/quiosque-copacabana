@@ -18,5 +18,5 @@ func _ready() -> void:
 	vbox.add_child(list)
 	var close := Button.new()
 	close.text = "Fechar"
-	close.pressed.connect(queue_free)
+	close.pressed.connect(hide)
 	vbox.add_child(close)

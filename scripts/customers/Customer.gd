@@ -13,10 +13,11 @@ var max_patience: float = 30.0
 
 var body_sprite: AnimatedSprite2D
 var accessory_sprite: Sprite2D
-var label: Label
+var product_icon: Sprite2D
 var patience_bar: ProgressBar
 var anim_player: AnimationPlayer
 var current_anim: String = "idle"
+var is_served: bool = false
 
 func setup(product_id: String, patience_base: float, pay_mult_base: float, cust_type: int = 0) -> void:
 	customer_type = cust_type
@@ -25,8 +26,7 @@ func setup(product_id: String, patience_base: float, pay_mult_base: float, cust_
 	max_patience = patience_base
 	pay_mult = pay_mult_base
 	
-	if label:
-		label.text = _get_emoji_for_product(product_id)
+	_update_product_icon()
 	
 	_setup_appearance()
 
@@ -34,7 +34,7 @@ func _ready() -> void:
 	body_sprite = $Body
 	accessory_sprite = $Accessory
 	anim_player = $AnimationPlayer
-	label = $Label
+	product_icon = $ProductIcon
 	patience_bar = $PatienceBar
 	
 	var col := CollisionShape2D.new()
@@ -57,8 +57,7 @@ func _setup_appearance() -> void:
 		accessory_sprite.region_enabled = true
 		accessory_sprite.region_rect = Rect2(0, 0, 48, 48)
 	
-	if label:
-		label.text = _get_emoji_for_product(wanted)
+	_update_product_icon()
 
 func _get_body_region() -> Rect2:
 	match customer_type:
@@ -73,16 +72,17 @@ func _get_body_region() -> Rect2:
 		_:
 			return Rect2(0, 0, 32, 32)
 
-func _get_emoji_for_product(product_id: String) -> String:
-	match product_id:
-		"agua_coco": return "🥥"
-		"acai": return "🍲"
-		"pastel": return "🥟"
-		"mate": return "🧉"
-		"suco": return "🧃"
-		_: return "🍽️"
+const ProductIcons = preload("res://scripts/ui/ProductIcons.gd")
+
+func _update_product_icon() -> void:
+	if product_icon == null:
+		return
+	product_icon.texture = ProductIcons.atlas_for(wanted)
+	product_icon.visible = product_icon.texture != null
 
 func _process(delta: float) -> void:
+	if is_served:
+		return
 	patience -= delta * Content.balance.get("patience_decay", 1.0)
 	if patience_bar:
 		patience_bar.value = clamp(patience / max_patience * 100, 0.0, 100.0)
@@ -100,8 +100,10 @@ func _on_input_event(_viewport, event, _shape_idx) -> void:
 		try_serve()
 
 func try_serve() -> bool:
-	if GameState.inventory.get(wanted, 0) > 0:
-		GameState.inventory[wanted] -= 1
+	if is_served:
+		return false
+	if GameState.remove_inventory(wanted, 1):
+		is_served = true
 		var price := int(Economy.sell_price(wanted) * pay_mult)
 		GameState.add_coins(price)
 		GameState.add_xp(Economy.xp_reward(wanted))

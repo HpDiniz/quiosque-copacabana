@@ -3,6 +3,8 @@ extends Node2D
 
 signal produced(product_id: String)
 
+const ProductIcons = preload("res://scripts/ui/ProductIcons.gd")
+
 var station_id: String = ""
 var level: int = 1
 var queue: Array = []
@@ -13,6 +15,7 @@ func _process(delta: float) -> void:
 	if current == "" and queue.size() > 0:
 		current = queue.pop_front()
 		timer = Economy.production_time(current, level)
+		_show_product(current)
 		var vapor = get_node_or_null("Vapor")
 		if vapor: vapor.emitting = true
 		var progress = get_node_or_null("Progress")
@@ -21,17 +24,26 @@ func _process(delta: float) -> void:
 		timer -= delta
 		if timer <= 0:
 			produced.emit(current)
-			GameState.inventory[current] = GameState.inventory.get(current,0) + 1
+			GameState.add_inventory(current, 1)
 			# visual: ready
 			var vapor = get_node_or_null("Vapor")
 			if vapor: vapor.emitting = false
 			var progress = get_node_or_null("Progress")
 			if progress: progress.value = 100
+			var icon = get_node_or_null("ProductIcon")
+			if icon: icon.visible = false
 			current = ""
 
 func enqueue(product_id: String) -> bool:
 	queue.append(product_id)
 	return true
+
+func _show_product(product_id: String) -> void:
+	var icon = get_node_or_null("ProductIcon")
+	if icon == null:
+		return
+	icon.texture = ProductIcons.atlas_for(product_id)
+	icon.visible = icon.texture != null
 
 func upgrade() -> void:
 	level += 1

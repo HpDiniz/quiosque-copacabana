@@ -45,6 +45,17 @@ func set_display_name(n: String) -> void:
 	display_name = n
 	_mark_dirty()
 
+func add_inventory(product_id: String, amount: int = 1) -> void:
+	inventory[product_id] = int(inventory.get(product_id, 0)) + amount
+	_mark_dirty()
+
+func remove_inventory(product_id: String, amount: int = 1) -> bool:
+	if int(inventory.get(product_id, 0)) < amount:
+		return false
+	inventory[product_id] = int(inventory.get(product_id, 0)) - amount
+	_mark_dirty()
+	return true
+
 func add_xp(n: int) -> void:
 	xp += n
 	xp_changed.emit(xp)

@@ -6,5 +6,5 @@ func _ready() -> void:
 	add_child(lbl)
 	var close := Button.new()
 	close.text = "Fechar"
-	close.pressed.connect(queue_free)
+	close.pressed.connect(hide)
 	add_child(close)
