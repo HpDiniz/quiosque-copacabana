@@ -10,6 +10,7 @@ var customer_timer: float = 0.0
 var spawn_interval: float = 6.0
 
 var kiosk_ref: Node = null
+var camera_ref: Camera2D = null
 var expansion_area: ColorRect = null
 # one live instance per dialog: reopened instead of rebuilt (no duplicate signals)
 var dialog_instances: Dictionary = {}
@@ -23,6 +24,7 @@ var lost_customers: int = 0
 func _ready() -> void:
 	_handle_deep_link()
 	_build_quiosque()
+	_setup_camera()
 	_setup_menu_buttons()
 	GameState.coins_changed.connect(_on_coins)
 	GameState.xp_changed.connect(_on_xp)
@@ -31,6 +33,12 @@ func _ready() -> void:
 	_on_coins(GameState.coins)
 	_on_xp(GameState.xp)
 	_on_level(GameState.level)
+
+func _setup_camera() -> void:
+	camera_ref = get_node_or_null("Camera")
+	if camera_ref and camera_ref.has_method("setup"):
+		camera_ref.setup(kiosk_ref)
+
 
 func _setup_menu_buttons() -> void:
 	var btn_shop = $UI/MenuButtons/BtnShop
@@ -186,6 +194,7 @@ func _spawn_customer() -> void:
 	c.setup(prod, cust_data.get("patience", 20.0), cust_data.get("pay_multiplier", 1.0), cust_type)
 	c.position = Vector2(200 + randi() % 600, 1200)
 	c.left_angry.connect(func(): _on_customer_left())
+	c.served.connect(func(_pid): _on_customer_served())
 	add_child(c)
 	customers.append(c)
 
@@ -197,6 +206,13 @@ func _on_level(v):
 	if hud_level_label: hud_level_label.text = "%d" % v
 func _on_customer_left() -> void:
 	lost_customers += 1
+	if camera_ref:
+		camera_ref.shake(2.0, 0.15)
+
+
+func _on_customer_served() -> void:
+	if camera_ref:
+		camera_ref.shake(4.0, 0.18)
 
 func _refresh_selectors() -> void:
 	for n in stations_nodes:
