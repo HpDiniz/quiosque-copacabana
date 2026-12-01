@@ -1,22 +1,60 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/summer_essentials_32x32.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/kiosk/hut_bamboo.png" id="3"]
 [ext_resource type="Theme" path="res://resources/theme/Theme.tres" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/Background.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/visual/CameraController.gd" id="6"]
 
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(540, 960)
+zoom = Vector2(1, 1)
+limit_left = 0
+limit_top = 0
+limit_right = 1080
+limit_bottom = 1920
+script = ExtResource("6")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Sky" type="ColorRect" parent="Backdrop"]
+anchor_right = 1.0
+anchor_bottom = 0.1042
+color = Color(0.5, 0.78, 0.91, 1)
+
+[node name="Sea" type="ColorRect" parent="Backdrop"]
+anchor_top = 0.1042
+anchor_right = 1.0
+anchor_bottom = 0.2708
+color = Color(0.36, 0.71, 0.8, 1)
+
+[node name="Sand" type="ColorRect" parent="Backdrop"]
+anchor_top = 0.2708
+anchor_right = 1.0
+anchor_bottom = 0.78125
+color = Color(0.95, 0.84, 0.6, 1)
+
+[node name="Calcadao" type="ColorRect" parent="Backdrop"]
+anchor_top = 0.78125
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.9, 0.88, 0.83, 1)
 
 [node name="Background" parent="." instance=ExtResource("5")]
 
 [node name="UI" type="CanvasLayer" parent="."]
 
 [node name="HUD" type="HBoxContainer" parent="UI"]
-offset_right = 1080.0
-offset_bottom = 100.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 1056.0
+offset_bottom = 124.0
 theme = ExtResource("4")
 
 [node name="Coins" type="HBoxContainer" parent="UI/HUD"]
@@ -80,9 +118,9 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -160.0
+offset_top = -164.0
 offset_right = 0.0
-offset_bottom = -20.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
 alignment = 1
