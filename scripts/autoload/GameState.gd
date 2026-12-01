@@ -27,6 +27,10 @@ var unlocked_stations: Array = ["balcao"]
 var purchased_upgrades: Array = []
 var equipped_assets: Dictionary = {}
 var expansion_bought: bool = false
+# Purchased expansion ids (persisted). `expansion_bought` stays as a legacy
+# alias so older saves and screens keep working.
+var expansions: Array = []
+const BASE_CUSTOMER_CAPACITY := 4
 var avatar_variant: String = "local"
 var avatar_state: String = "neutral"
 var theme_color_node: Node = null
@@ -244,6 +248,7 @@ func get_state_dict() -> Dictionary:
 		"purchased_upgrades": purchased_upgrades,
 		"equipped_assets": equipped_assets,
 		"expansion_bought": expansion_bought,
+		"expansions": expansions,
 		"avatar_variant": avatar_variant,
 		"avatar_state": avatar_state,
 		"last_save_ts": Time.get_unix_time_from_system(),
@@ -262,7 +267,13 @@ func apply_state(d: Dictionary) -> void:
 	unlocked_stations = d.get("unlocked_stations", unlocked_stations)
 	purchased_upgrades = d.get("purchased_upgrades", purchased_upgrades)
 	equipped_assets = d.get("equipped_assets", equipped_assets)
-	expansion_bought = d.get("expansion_bought", expansion_bought)
+	expansions = d.get("expansions", expansions)
+	if typeof(expansions) != TYPE_ARRAY:
+		expansions = []
+	expansion_bought = bool(d.get("expansion_bought", not expansions.is_empty()))
+	if expansion_bought and expansions.is_empty():
+		expansions = ["salao"]
+	expansion_bought = not expansions.is_empty() or expansion_bought
 	avatar_variant = d.get("avatar_variant", avatar_variant)
 	avatar_state = d.get("avatar_state", avatar_state)
 	if not AVATAR_VARIANTS.has(avatar_variant):
@@ -281,6 +292,49 @@ func reconcile_server_economy(new_coins: int, new_xp: int) -> void:
 	xp_changed.emit(xp)
 	_check_levelup()
 	state_changed.emit()
+
+
+func has_expansion(expansion_id: String) -> bool:
+	return expansions.has(expansion_id)
+
+
+func expansion_capacity_bonus() -> int:
+	var bonus := 0
+	for id in expansions:
+		var e := Content.find_expansion(str(id))
+		bonus += int(e.get("capacity", 0))
+	return bonus
+
+
+func max_customers() -> int:
+	return BASE_CUSTOMER_CAPACITY + expansion_capacity_bonus()
+
+
+func apply_expansion(expansion: Dictionary) -> bool:
+	var id := str(expansion.get("id", ""))
+	if id == "" or has_expansion(id):
+		return false
+	expansions.append(id)
+	expansion_bought = true
+	var station_id := str(expansion.get("adds_station", ""))
+	if station_id != "":
+		if not unlocked_stations.has(station_id):
+			unlocked_stations.append(station_id)
+		if not stations.has(station_id):
+			stations[station_id] = {"level": 1, "queue": []}
+	state_changed.emit()
+	_mark_dirty()
+	return true
+
+
+func reconcile_expansion(expansion_id: String, new_coins: int) -> void:
+	coins = maxi(new_coins, 0)
+	var e := Content.find_expansion(expansion_id)
+	if not e.is_empty() and not has_expansion(expansion_id):
+		apply_expansion(e)
+	coins_changed.emit(coins)
+	state_changed.emit()
+	_mark_dirty()
 
 
 func reconcile_inventory_absolute(new_inventory: Dictionary) -> void:

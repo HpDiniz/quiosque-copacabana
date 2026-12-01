@@ -1,0 +1,32 @@
+[
+  {
+    "id": "salao",
+    "name": "Ampliação do salão",
+    "description": "Abre o espaço lateral e adiciona 2 lugares para clientes.",
+    "cost": 300,
+    "requires": [],
+    "min_level": 1,
+    "capacity": 2,
+    "adds_station": ""
+  },
+  {
+    "id": "cozinha_extra",
+    "name": "Estação de cozinha extra",
+    "description": "Instala a cozinha 4 e libera uma linha de produção adicional.",
+    "cost": 800,
+    "requires": ["salao"],
+    "min_level": 3,
+    "capacity": 1,
+    "adds_station": "cozinha4"
+  },
+  {
+    "id": "varanda",
+    "name": "Varanda Copacabana",
+    "description": "Varanda com vista para a praia: mais 2 lugares e espaço de circulação.",
+    "cost": 600,
+    "requires": ["salao"],
+    "min_level": 2,
+    "capacity": 2,
+    "adds_station": ""
+  }
+]

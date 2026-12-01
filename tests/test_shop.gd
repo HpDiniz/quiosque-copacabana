@@ -21,6 +21,7 @@ func test_expand() -> void:
 	var btn := Button.new()
 	add_child_autofree(btn)
 	GameState.expansion_bought = false
+	GameState.expansions = []
 	GameState.coins = 1000
 	shop._expand(btn)
 	assert_true(GameState.expansion_bought)

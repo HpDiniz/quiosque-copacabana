@@ -12,6 +12,7 @@ var spawn_interval: float = 6.0
 var kiosk_ref: Node = null
 var camera_ref: Camera2D = null
 var expansion_area: ColorRect = null
+var _extra_station_built: bool = false
 # one live instance per dialog: reopened instead of rebuilt (no duplicate signals)
 var dialog_instances: Dictionary = {}
 
@@ -30,6 +31,7 @@ func _ready() -> void:
 	GameState.xp_changed.connect(_on_xp)
 	GameState.level_changed.connect(_on_level)
 	GameState.level_changed.connect(_refresh_selectors)
+	GameState.state_changed.connect(_refresh_expansion_effects)
 	_on_coins(GameState.coins)
 	_on_xp(GameState.xp)
 	_on_level(GameState.level)
@@ -89,7 +91,7 @@ func _build_quiosque() -> void:
 		var sid := "cozinha%d" % (i+1)
 		var st_scene = load("res://scenes/kiosk/StationCozinha.tscn")
 		var st_node = st_scene.instantiate()
-		st_node.position = Vector2(300 + i*240, 700)
+		st_node.position = Vector2(210 + i*220, 700)
 		add_child(st_node)
 		stations_nodes.append(st_node)
 		_add_station_controls(st_node, sid)
@@ -102,6 +104,20 @@ func _build_quiosque() -> void:
 		area.visible = false
 	add_child(area)
 	expansion_area = area
+	_refresh_expansion_effects()
+
+func _refresh_expansion_effects() -> void:
+	if expansion_area and GameState.has_expansion("salao"):
+		expansion_area.visible = false
+	if GameState.has_expansion("cozinha_extra") and not _extra_station_built:
+		_extra_station_built = true
+		var st_scene = load("res://scenes/kiosk/StationCozinha.tscn")
+		var st_node = st_scene.instantiate()
+		st_node.position = Vector2(210 + 3*220, 700)
+		add_child(st_node)
+		stations_nodes.append(st_node)
+		_add_station_controls(st_node, "cozinha4")
+
 
 func _add_station_controls(st_node: Node2D, station_id: String) -> void:
 	var logic = StationScript.new()
@@ -186,6 +202,8 @@ func _process(delta: float) -> void:
 			customers.erase(c)
 
 func _spawn_customer() -> void:
+	if customers.size() >= GameState.max_customers():
+		return
 	var c = load("res://scenes/customer/Customer.tscn").instantiate()
 	var prod: String = GameState.unlocked_products.pick_random()
 	var cust_data: Dictionary = Content.customers.pick_random() if Content.customers.size() > 0 else {"patience":20.0,"pay_multiplier":1.0}

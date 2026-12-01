@@ -186,6 +186,11 @@ func fetch_visited_kiosk(_host_id: String) -> Dictionary:
 func help_friend(_host_id: String, _action_type: String) -> Dictionary:
 	return {"allowed": true, "cooldown_remaining_sec": 0, "effect": {}}
 
+func purchase_expansion_rpc(op_id: String, expansion_id: String, claimed_cost: int) -> Variant:
+	return await call_rpc("server_purchase_expansion", {
+		"p_op_id": op_id, "p_expansion_id": expansion_id, "p_claimed_cost": claimed_cost})
+
+
 func claim_offline_rpc(ops: Array) -> Variant:
 	return await call_rpc("server_claim_offline", {"p_ops": ops})
 

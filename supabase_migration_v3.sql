@@ -54,10 +54,31 @@ insert into public.server_stations (id, base_cost, unlock_level) values
   ('balcao', 0, 1),
   ('cozinha1', 200, 1),
   ('cozinha2', 500, 3),
-  ('cozinha3', 1200, 5)
+  ('cozinha3', 1200, 5),
+  ('cozinha4', 1500, 3)
 on conflict (id) do update set
   base_cost = excluded.base_cost,
   unlock_level = excluded.unlock_level;
+
+create table if not exists public.server_expansions (
+  id text primary key,
+  cost int not null check (cost >= 0),
+  requires text[] not null default '{}',
+  min_level int not null default 1,
+  capacity int not null default 0,
+  adds_station text not null default ''
+);
+
+insert into public.server_expansions (id, cost, requires, min_level, capacity, adds_station) values
+  ('salao', 300, '{}', 1, 2, ''),
+  ('cozinha_extra', 800, '{salao}', 3, 1, 'cozinha4'),
+  ('varanda', 600, '{salao}', 2, 2, '')
+on conflict (id) do update set
+  cost = excluded.cost,
+  requires = excluded.requires,
+  min_level = excluded.min_level,
+  capacity = excluded.capacity,
+  adds_station = excluded.adds_station;
 
 create table if not exists public.server_player_state (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -747,6 +768,151 @@ $$;
 
 grant execute on function public.server_record_help(text, uuid, text) to authenticated;
 
+
+-- --------------------------------------------------------- expansions ---
+
+create or replace function public.server_purchase_expansion(
+  p_op_id text,
+  p_expansion_id text,
+  p_claimed_cost int
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_state jsonb;
+  v_exp public.server_expansions%rowtype;
+  v_owned jsonb;
+  v_coins int;
+  v_level int;
+  v_req text;
+  v_station jsonb;
+  v_result jsonb;
+  v_existing public.server_operations%rowtype;
+  v_inserted boolean := false;
+begin
+  if v_uid is null then
+    return jsonb_build_object('ok', false, 'reason', 'unauthenticated');
+  end if;
+  if not public.server_op_id_valid(p_op_id) then
+    perform public.server_log_rejection('expansion', 'missing_op_id', '');
+    return jsonb_build_object('ok', false, 'reason', 'missing_op_id');
+  end if;
+
+  -- Replay by the same owner: return the stored outcome, never charge again.
+  select * into v_existing from public.server_operations
+  where op_id = p_op_id and user_id = v_uid and kind = 'expansion';
+  if found then
+    return coalesce(v_existing.result, jsonb_build_object('ok', true, 'duplicate', true))
+      || jsonb_build_object('duplicate', true);
+  end if;
+
+  select * into v_exp from public.server_expansions where id = p_expansion_id;
+  if not found then
+    perform public.server_log_rejection('expansion', 'unknown_expansion', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'unknown_expansion');
+  end if;
+
+  select state into v_state from public.saves where user_id = v_uid for update;
+  if not found then
+    perform public.server_log_rejection('expansion', 'no_save', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'no_save');
+  end if;
+
+  v_owned := coalesce(v_state->'expansions', '[]'::jsonb);
+  if v_owned ? p_expansion_id then
+    perform public.server_log_rejection('expansion', 'already_owned', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'already_owned',
+      'coins', coalesce((v_state->>'coins')::int, 0),
+      'capacity', 4 + coalesce((v_state->>'capacity_bonus')::int, 0),
+      'authoritative', true);
+  end if;
+
+  v_level := greatest(coalesce((v_state->>'level')::int, 1), 1);
+  if v_level < v_exp.min_level then
+    perform public.server_log_rejection('expansion', 'level_too_low', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'level_too_low');
+  end if;
+
+  if v_exp.requires is not null then
+    foreach v_req in array v_exp.requires loop
+      if not (v_owned ? v_req) then
+        perform public.server_log_rejection('expansion', 'prerequisite_missing', p_op_id);
+        return jsonb_build_object('ok', false, 'reason', 'prerequisite_missing');
+      end if;
+    end loop;
+  end if;
+
+  if p_claimed_cost <> v_exp.cost then
+    perform public.server_log_rejection('expansion', 'cost_mismatch', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'cost_mismatch');
+  end if;
+
+  v_coins := coalesce((v_state->>'coins')::int, 0);
+  if v_coins < v_exp.cost then
+    perform public.server_log_rejection('expansion', 'insufficient_balance', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'insufficient_balance');
+  end if;
+
+  -- Reserve the op id before mutating the save. The unique op_id closes the
+  -- concurrent window and lets a foreign owner be rejected instead of silently
+  -- skipping the insert.
+  insert into public.server_operations (op_id, user_id, kind, result)
+  values (p_op_id, v_uid, 'expansion', null)
+  on conflict (op_id) do nothing
+  returning true into v_inserted;
+
+  if not coalesce(v_inserted, false) then
+    select * into v_existing from public.server_operations where op_id = p_op_id;
+    if v_existing.user_id <> v_uid then
+      perform public.server_log_rejection('expansion', 'op_owner_mismatch', p_op_id);
+      return jsonb_build_object('ok', false, 'reason', 'op_owner_mismatch');
+    end if;
+    return coalesce(v_existing.result, jsonb_build_object('ok', true, 'duplicate', true))
+      || jsonb_build_object('duplicate', true);
+  end if;
+
+  v_state := jsonb_set(v_state, '{coins}', to_jsonb(v_coins - v_exp.cost));
+  v_state := jsonb_set(v_state, '{expansions}', v_owned || jsonb_build_array(p_expansion_id));
+  v_state := jsonb_set(v_state, '{expansion_bought}', 'true'::jsonb);
+  v_state := jsonb_set(v_state, '{capacity_bonus}',
+    to_jsonb(coalesce((v_state->>'capacity_bonus')::int, 0) + v_exp.capacity));
+
+  if v_exp.adds_station <> '' then
+    v_state := jsonb_set(v_state, '{unlocked_stations}',
+      case when coalesce(v_state->'unlocked_stations', '[]'::jsonb) ? v_exp.adds_station
+        then coalesce(v_state->'unlocked_stations', '[]'::jsonb)
+        else coalesce(v_state->'unlocked_stations', '[]'::jsonb) || jsonb_build_array(v_exp.adds_station) end);
+    v_station := coalesce(v_state->'stations'->v_exp.adds_station, '{"level":1,"queue":[]}'::jsonb);
+    v_state := jsonb_set(v_state, array['stations', v_exp.adds_station], v_station);
+  end if;
+
+  update public.saves
+  set state = v_state,
+      last_save_ts = (extract(epoch from clock_timestamp()) * 1000)::bigint,
+      updated_at = now()
+  where user_id = v_uid;
+
+  v_result := jsonb_build_object(
+    'ok', true,
+    'duplicate', false,
+    'expansion_id', p_expansion_id,
+    'coins', v_coins - v_exp.cost,
+    'capacity', 4 + coalesce((v_state->>'capacity_bonus')::int, 0),
+    'authoritative', true
+  );
+
+  update public.server_operations
+  set result = v_result
+  where op_id = p_op_id and user_id = v_uid and kind = 'expansion';
+
+  return v_result;
+end;
+$$;
+
+grant execute on function public.server_purchase_expansion(text, text, int) to authenticated;
 
 -- ------------------------------------------------------- ranking reads ---
 

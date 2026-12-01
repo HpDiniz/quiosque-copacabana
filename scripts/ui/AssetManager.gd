@@ -4,16 +4,18 @@ extends PopupPanel
 
 const ProductIcons = preload("res://scripts/ui/ProductIcons.gd")
 
-const CATEGORIES := ["equipment", "stock", "upgrade"]
+const CATEGORIES := ["equipment", "stock", "upgrade", "expansion"]
 const CATEGORY_TITLES := {
 	"equipment": "Equipamentos",
 	"stock": "Estoque",
 	"upgrade": "Melhorias",
+	"expansion": "Ampliações",
 }
 
 var _category: String = "equipment"
 var _selected_id: String = ""
 var _pending_equip: Dictionary = {}
+var _pending_expansion: String = ""
 
 var _list_box: VBoxContainer
 var _tab_buttons: Dictionary = {}
@@ -23,6 +25,7 @@ var _level_label: Label
 var _preview: TextureRect
 var _preview_panel: PanelContainer
 var _upgrade_panel: PanelContainer
+var _upgrade_headline: Label
 var _upgrade_level_label: Label
 var _upgrade_cost_label: Label
 var _detail_title: Label
@@ -37,6 +40,11 @@ var _cancel_button: Button
 
 func _ready() -> void:
 	theme = load("res://resources/theme/Theme.tres")
+	var bg := StyleBoxFlat.new()
+	# Opaque Copacabana panel so the touch UI stays readable over the kiosk.
+	bg.bg_color = Color(0.07, 0.09, 0.12, 0.96)
+	bg.set_corner_radius_all(16)
+	add_theme_stylebox_override("panel", bg)
 	_build_ui()
 	visible = false
 
@@ -88,10 +96,11 @@ func _build_ui() -> void:
 	var margin := MarginContainer.new()
 	margin.name = "Root"
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_top", 24)
-	margin.add_theme_constant_override("margin_bottom", 48)
+	# Touch-safe margins for phones with notch/gesture areas.
+	margin.add_theme_constant_override("margin_left", 40)
+	margin.add_theme_constant_override("margin_right", 40)
+	margin.add_theme_constant_override("margin_top", 64)
+	margin.add_theme_constant_override("margin_bottom", 96)
 	add_child(margin)
 
 	var column := VBoxContainer.new()
@@ -251,10 +260,10 @@ func _build_upgrade_panel(parent: VBoxContainer) -> void:
 	box.add_theme_constant_override("separation", 6)
 	_upgrade_panel.add_child(box)
 
-	var headline := Label.new()
-	headline.text = "Melhorar ativo"
-	headline.add_theme_font_size_override("font_size", 22)
-	box.add_child(headline)
+	_upgrade_headline = Label.new()
+	_upgrade_headline.text = "Melhorar ativo"
+	_upgrade_headline.add_theme_font_size_override("font_size", 22)
+	box.add_child(_upgrade_headline)
 
 	_upgrade_level_label = Label.new()
 	_upgrade_level_label.name = "UpgradeLevelLabel"
@@ -324,6 +333,28 @@ func _items_for(category: String) -> Array:
 					"cost": GameState.upgrade_cost(id),
 					"owned": owned,
 					"equipped": GameState.is_asset_equipped("upgrade", id),
+				})
+		"expansion":
+			for e in Content.expansions:
+				var id := str(e.get("id", ""))
+				var owned := GameState.has_expansion(id)
+				var missing: Array = []
+				for req in e.get("requires", []):
+					if not GameState.has_expansion(str(req)):
+						var r := Content.find_expansion(str(req))
+						missing.append(str(r.get("name", req)))
+				var level_ok := GameState.level >= int(e.get("min_level", 1))
+				out.append({
+					"id": id,
+					"name": str(e.get("name", id)),
+					"cost": int(e.get("cost", 0)),
+					"owned": owned,
+					"locked": owned == false and (not missing.is_empty() or not level_ok),
+					"requires": missing,
+					"min_level": int(e.get("min_level", 1)),
+					"description": str(e.get("description", "")),
+					"capacity": int(e.get("capacity", 0)),
+					"adds_station": str(e.get("adds_station", "")),
 				})
 	return out
 
@@ -400,6 +431,12 @@ func _state_text(item: Dictionary) -> String:
 			if bool(item.get("equipped", false)):
 				return "Equipado"
 			return "Adquirido" if bool(item.get("owned", false)) else "Não adquirido"
+		"expansion":
+			if bool(item.get("owned", false)):
+				return "Construído"
+			if bool(item.get("locked", false)):
+				return "Bloqueado"
+			return "Disponível"
 	return ""
 
 
@@ -418,6 +455,9 @@ func _update_detail(item: Dictionary) -> void:
 	_detail_status.text = ""
 	_use_button.visible = true
 	_upgrade_panel.visible = true
+	_upgrade_headline.text = "Ampliação" if _category == "expansion" else "Melhorar ativo"
+	# Expansions are confirmed by the Construct button; no extra "Aplicar" step.
+	_apply_button.visible = _category != "expansion"
 	match _category:
 		"equipment":
 			var cost := int(item.get("cost", 0))
@@ -457,6 +497,33 @@ func _update_detail(item: Dictionary) -> void:
 				_detail_status.text = "Moedas insuficientes para comprar."
 			elif owned and GameState.is_asset_equipped("upgrade", id):
 				_detail_status.text = "Já equipado."
+		"expansion":
+			var xowned := bool(item.get("owned", false))
+			var xcost := int(item.get("cost", 0))
+			var desc := str(item.get("description", ""))
+			var cap := int(item.get("capacity", 0))
+			var lines: Array = [desc]
+			lines.append("Capacidade +%d · Lugares agora: %d" % [cap, GameState.max_customers()])
+			if int(item.get("min_level", 1)) > 1:
+				lines.append("Requer nível %d" % int(item.get("min_level", 1)))
+			var missing: Array = item.get("requires", [])
+			if not missing.is_empty():
+				lines.append("Requer: %s" % ", ".join(missing))
+			_detail_info.text = "\n".join(lines)
+			_use_button.visible = false
+			_upgrade_level_label.text = "Estado: %s" % ("construído" if xowned else "não construído")
+			_upgrade_cost_label.text = "Custo: %d moedas · Saldo: %d" % [xcost, GameState.coins]
+			_upgrade_button.visible = true
+			_upgrade_button.text = "Construir (%d)" % xcost
+			_upgrade_button.disabled = xowned or bool(item.get("locked", false)) or GameState.coins < xcost
+			if xowned:
+				_detail_status.text = "Ampliação já construída."
+			elif bool(item.get("locked", false)):
+				_detail_status.text = "Complete os pré-requisitos para liberar."
+			elif GameState.coins < xcost:
+				_detail_status.text = "Moedas insuficientes para construir."
+			elif _pending_expansion == id:
+				_detail_status.text = "Pré-visualização pronta. Toque em Construir de novo para confirmar."
 	if not _pending_equip.is_empty() and str(_pending_equip.get("id", "")) == id:
 		_detail_status.text = "Pronto para aplicar. Use Aplicar para confirmar."
 
@@ -498,7 +565,39 @@ func _on_upgrade() -> void:
 				_detail_status.text = "Melhoria recusada: %s" % str(res.get("reason", "erro"))
 		"upgrade":
 			GameState.purchase_upgrade(_selected_id)
+		"expansion":
+			await _purchase_expansion(_selected_id)
 	_refresh()
+
+
+func _purchase_expansion(expansion_id: String) -> void:
+	var expansion := Content.find_expansion(expansion_id)
+	if expansion.is_empty() or GameState.has_expansion(expansion_id):
+		return
+	var cost := int(expansion.get("cost", 0))
+	if ServerValidation.is_remote() and _pending_expansion != expansion_id:
+		# First touch is the preview/confirmation step, even on remote.
+		_pending_expansion = expansion_id
+		return
+	if _pending_expansion != expansion_id:
+		_pending_expansion = expansion_id
+		return
+	var req := {
+		"op_id": "expansion_%s_%s_%d" % [GameState.player_id, expansion_id, Time.get_ticks_usec()],
+		"expansion_id": expansion_id,
+		"claimed_cost": cost,
+	}
+	var res: Dictionary
+	if ServerValidation.is_remote():
+		res = await ServerValidation.purchase_expansion_remote(req)
+	else:
+		res = ServerValidation.purchase_expansion(req)
+	_pending_expansion = ""
+	if bool(res.get("ok", false)):
+		_detail_status.text = "Ampliação construída: %s" % str(expansion.get("name", expansion_id))
+		SaveManager.force_save()
+	else:
+		_detail_status.text = "Compra recusada: %s" % str(res.get("reason", "erro"))
 
 
 # --- assets --------------------------------------------------------------
@@ -523,4 +622,12 @@ func _texture_for(category: String, asset_id: String) -> Texture2D:
 					return load("res://assets/sprites/kiosk_awning.png")
 				_:
 					return load("res://assets/sprites/counter.png")
+		"expansion":
+			match asset_id:
+				"cozinha_extra":
+					return load("res://assets/sprites/station_fridge.png")
+				"varanda":
+					return load("res://assets/sprites/kiosk_awning.png")
+				_:
+					return load("res://assets/sprites/kiosk_awning.png")
 	return null

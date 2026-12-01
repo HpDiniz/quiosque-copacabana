@@ -21,6 +21,15 @@ const STATIONS := {
 	"cozinha1": {"base_cost": 200, "unlock_level": 1},
 	"cozinha2": {"base_cost": 500, "unlock_level": 3},
 	"cozinha3": {"base_cost": 1200, "unlock_level": 5},
+	"cozinha4": {"base_cost": 1500, "unlock_level": 3},
+}
+
+const EXPANSIONS := {
+	"salao": {"cost": 300, "requires": [], "min_level": 1, "capacity": 2, "adds_station": ""},
+	"cozinha_extra": {"cost": 800, "requires": ["salao"], "min_level": 3,
+		"capacity": 1, "adds_station": "cozinha4"},
+	"varanda": {"cost": 600, "requires": ["salao"], "min_level": 2,
+		"capacity": 2, "adds_station": ""},
 }
 
 const ALLOWED_CUSTOMER_MULTS := [1.0, 1.2]
@@ -28,6 +37,30 @@ const HELP_ACTIONS := ["prep", "accelerate", "serve", "bonus"]
 const HELP_COOLDOWN_MS := 60000
 const MAX_LEVEL := 50
 const PRODUCTION_TOLERANCE_SEC := 0.05
+
+
+static func expansion(expansion_id: String) -> Dictionary:
+	return EXPANSIONS.get(expansion_id, {})
+
+
+# Returns "" when the purchase is allowed, otherwise the rejection reason.
+static func expansion_allowed(expansion_id: String, owned: Array, level: int,
+		claimed_cost: int, balance: int) -> String:
+	var e := expansion(expansion_id)
+	if e.is_empty():
+		return "unknown_expansion"
+	if owned.has(expansion_id):
+		return "already_owned"
+	if level < int(e.get("min_level", 1)):
+		return "level_too_low"
+	for req in e.get("requires", []):
+		if not owned.has(str(req)):
+			return "prerequisite_missing"
+	if claimed_cost != int(e["cost"]):
+		return "cost_mismatch"
+	if balance < int(e["cost"]):
+		return "insufficient_balance"
+	return ""
 
 
 static func product(product_id: String) -> Dictionary:

@@ -277,6 +277,61 @@ func upgrade_station_remote(req: Dictionary) -> Dictionary:
 	return remote
 
 
+# --- expansions ----------------------------------------------------------
+
+func purchase_expansion(req: Dictionary) -> Dictionary:
+	var expansion_id := str(req.get("expansion_id", ""))
+	var claimed_cost := int(req.get("claimed_cost", -1))
+	var op := _op_key(str(req.get("op_id", "")))
+	if op == "":
+		return _reject("expansion", "missing_op_id", "")
+	if not local_mock_allowed():
+		return _reject("expansion", "server_validation_required", op)
+	var cached = _ops.get(op)
+	if cached != null:
+		var dup: Dictionary = cached.duplicate(true)
+		dup["duplicate"] = true
+		return dup
+
+	var reason := ServerRulesScript.expansion_allowed(
+		expansion_id, GameState.expansions, GameState.level, claimed_cost, GameState.coins)
+	if reason != "":
+		return _reject("expansion", reason, op)
+
+	var expansion := Content.find_expansion(expansion_id)
+	if expansion.is_empty():
+		return _reject("expansion", "unknown_expansion", op)
+	if not GameState.spend_coins(claimed_cost):
+		return _reject("expansion", "insufficient_balance", op)
+	if not GameState.apply_expansion(expansion):
+		return _reject("expansion", "already_owned", op)
+	var result := {
+		"ok": true,
+		"duplicate": false,
+		"expansion_id": expansion_id,
+		"coins": GameState.coins,
+		"capacity": GameState.max_customers(),
+		"authoritative": false,
+		"mode": "local_mock",
+	}
+	_ops[op] = result.duplicate(true)
+	return result
+
+
+func purchase_expansion_remote(req: Dictionary) -> Dictionary:
+	var expansion_id := str(req.get("expansion_id", ""))
+	var remote = await _transport_call("server_purchase_expansion", {
+		"p_op_id": str(req.get("op_id", "")),
+		"p_expansion_id": expansion_id,
+		"p_claimed_cost": int(req.get("claimed_cost", -1)),
+	})
+	if typeof(remote) != TYPE_DICTIONARY:
+		return _reject("expansion", "remote_unavailable", str(req.get("op_id", "")))
+	if bool(remote.get("ok", false)) and not bool(remote.get("duplicate", false)):
+		GameState.reconcile_expansion(expansion_id, int(remote.get("coins", GameState.coins)))
+	return remote
+
+
 # --- ranking -------------------------------------------------------------
 
 func submit_score(req: Dictionary) -> Dictionary:
