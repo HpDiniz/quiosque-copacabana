@@ -18,6 +18,7 @@ var patience_bar: ProgressBar
 var anim_player: AnimationPlayer
 var current_anim: String = "idle"
 var is_served: bool = false
+var _impatient_warned: bool = false
 
 func setup(product_id: String, patience_base: float, pay_mult_base: float, cust_type: int = 0) -> void:
 	customer_type = cust_type
@@ -89,6 +90,9 @@ func _process(delta: float) -> void:
 	# Update animation based on patience
 	if patience < max_patience * 0.3 and current_anim != "angry":
 		_play_anim("angry")
+		if not _impatient_warned:
+			_impatient_warned = true
+			AudioManager.play_customer_impatient()
 	elif patience >= max_patience * 0.3 and current_anim == "angry":
 		_play_anim("idle")
 	if patience <= 0:
@@ -107,6 +111,8 @@ func try_serve() -> bool:
 		var price := int(Economy.sell_price(wanted) * pay_mult)
 		GameState.add_coins(price)
 		GameState.add_xp(Economy.xp_reward(wanted))
+		AudioManager.play_sale()
+		AudioManager.play_customer_happy()
 		_play_anim("happy")
 		served.emit(wanted)
 		if get_tree():

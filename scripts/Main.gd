@@ -46,6 +46,7 @@ func _setup_menu_buttons() -> void:
 	btn_visit.pressed.connect(func(): _open_dialog("VisitKioskUI"))
 
 func _open_dialog(dialog_name: String) -> void:
+	AudioManager.play_ui_click()
 	var path := "res://scripts/ui/%s.gd" % dialog_name
 	if not ResourceLoader.exists(path):
 		push_warning("Dialog not found: %s" % dialog_name)

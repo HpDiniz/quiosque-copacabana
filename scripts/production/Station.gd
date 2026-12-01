@@ -24,6 +24,7 @@ func _process(delta: float) -> void:
 		timer -= delta
 		if timer <= 0:
 			produced.emit(current)
+			AudioManager.play_sfx("can_open", AudioManager.BUS_SFX, -2.0, 0.06)
 			GameState.add_inventory(current, 1)
 			# visual: ready
 			var vapor = get_node_or_null("Vapor")
@@ -36,6 +37,7 @@ func _process(delta: float) -> void:
 
 func enqueue(product_id: String) -> bool:
 	queue.append(product_id)
+	AudioManager.play_sfx("prep_chop", AudioManager.BUS_SFX, -3.0, 0.08)
 	return true
 
 func _show_product(product_id: String) -> void:
