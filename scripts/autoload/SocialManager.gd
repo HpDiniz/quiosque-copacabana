@@ -1,5 +1,6 @@
 extends Node
 # SocialManager: friends, requests, visits, help, ranking (cache + signals).
+# Visits/help are validated by ServerValidation (local mock or remote RPC).
 
 signal friend_request_received(req: Dictionary)
 signal friend_accepted(friend_id: String)
@@ -9,6 +10,8 @@ signal help_received(host_id: String, action_type: String)
 var friends: Array = []
 var pending_incoming: Array = []
 var pending_outgoing: Array = []
+var active_visit_id: String = ""
+var active_host_id: String = ""
 
 func search_players(q: String) -> Array:
 	# remote: SupabaseClient.search_players; local: empty
@@ -33,21 +36,32 @@ func list_pending(incoming: bool) -> Array:
 	return pending_incoming if incoming else pending_outgoing
 
 func start_visit(host_id: String) -> String:
-	var vid := "visit_%d" % Time.get_ticks_msec()
-	visit_started.emit(vid, host_id)
-	return vid
+	var op := "visit_%s_%d" % [host_id, Time.get_ticks_usec()]
+	var res: Dictionary = ServerValidation.start_visit(host_id, op)
+	if not bool(res.get("ok", false)):
+		return ""
+	active_visit_id = str(res.get("visit_id", ""))
+	active_host_id = host_id
+	visit_started.emit(active_visit_id, host_id)
+	return active_visit_id
 
 func end_visit(visit_id: String) -> void:
-	pass
+	ServerValidation.end_visit(visit_id)
+	active_visit_id = ""
+	active_host_id = ""
 
 func fetch_visited_kiosk(host_id: String) -> Dictionary:
 	return {}
 
 func help_friend(host_id: String, action_type: String) -> Dictionary:
-	return {"allowed": true, "cooldown_remaining_sec": 0, "effect": {}}
+	var op := "help_%s_%s_%d" % [host_id, action_type, Time.get_ticks_usec()]
+	var res: Dictionary = ServerValidation.help_friend(host_id, action_type, op)
+	if bool(res.get("allowed", false)):
+		help_received.emit(host_id, action_type)
+	return res
 
 func fetch_ranking(limit: int, offset: int) -> Array:
-	return []
+	return ServerValidation.fetch_ranking(limit, offset)
 
 func fetch_my_rank() -> Dictionary:
-	return {"rank": 0, "score": 0}
+	return ServerValidation.fetch_my_rank()

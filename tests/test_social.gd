@@ -7,8 +7,9 @@ func test_visit_and_help() -> void:
 	var r := sm.help_friend("host1", "prep")
 	assert_true(r.get("allowed", false))
 	var r2 := sm.help_friend("host1", "prep")
-	# local mode always allowed (no cooldown enforcement client-side)
-	assert_true(r2.get("allowed", false))
+	# server-side cooldown: a second help in the same window is refused
+	assert_false(r2.get("allowed", true))
+	assert_eq(r2.get("reason"), "cooldown")
 
 func test_remove_friend() -> void:
 	SocialManager.friends = [{"id":"f1"},{"id":"f2"}]

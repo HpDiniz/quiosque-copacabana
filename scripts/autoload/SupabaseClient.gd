@@ -14,6 +14,11 @@ func _ready() -> void:
 	add_child(_http)
 	_load_tokens()
 
+func is_configured() -> bool:
+	return not SUPABASE_URL.contains("YOUR_PROJECT") \
+		and not SUPABASE_ANON.contains("YOUR_ANON") \
+		and SUPABASE_URL.begins_with("https://")
+
 func _load_tokens() -> void:
 	var path := "user://supabase_tokens.json"
 	if not FileAccess.file_exists(path): return
@@ -79,6 +84,73 @@ func sync_state(d: Dictionary) -> void:
 	var url := SUPABASE_URL + "/rest/v1/saves?on_conflict=user_id"
 	var body := JSON.stringify({"user_id": d.get("player_id",""), "state": d, "last_save_ts": d.get("last_save_ts",0)})
 	_http.request(url, _headers(), HTTPClient.METHOD_POST, body)
+
+
+# --- authoritative RPCs -------------------------------------------------
+# Payload keys match supabase_migration_v3.sql. Only callable with a real
+# configured project and a signed-in session; otherwise the caller stays in
+# ServerValidation.LOCAL_MOCK and the result is not authoritative.
+
+func call_rpc(function_name: String, payload: Dictionary) -> Variant:
+	if not is_configured() or access_token == "":
+		return null
+	var url := SUPABASE_URL + "/rest/v1/rpc/" + function_name
+	var err := _http.request(url, _headers(), HTTPClient.METHOD_POST, JSON.stringify(payload))
+	if err != OK:
+		return null
+	var res = await _http.request_completed
+	if res[0] != 0 or res[1] < 200 or res[1] >= 300:
+		return null
+	return JSON.parse_string(res[3].get_string_from_utf8())
+
+func validate_sale_rpc(req: Dictionary) -> Variant:
+	return await call_rpc("server_submit_sale", {
+		"p_op_id": str(req.get("op_id", "")),
+		"p_product_id": str(req.get("product_id", "")),
+		"p_customer_mult": float(req.get("customer_mult", 0.0)),
+		"p_claimed_price": int(req.get("claimed_price", -1)),
+		"p_claimed_xp": int(req.get("claimed_xp", -1)),
+	})
+
+func start_production_rpc(op_id: String, station_id: String, product_id: String) -> Variant:
+	return await call_rpc("server_start_production", {
+		"p_op_id": op_id,
+		"p_station_id": station_id,
+		"p_product_id": product_id,
+	})
+
+func claim_production_rpc(op_id: String) -> Variant:
+	return await call_rpc("server_claim_production", {"p_op_id": op_id})
+
+func upgrade_station_rpc(station_id: String, claimed_cost: int, op_id: String) -> Variant:
+	return await call_rpc("server_upgrade_station", {
+		"p_op_id": op_id,
+		"p_station_id": station_id,
+		"p_claimed_cost": claimed_cost,
+	})
+
+func submit_score_rpc(score: int, play_seconds: float = 0.0) -> Variant:
+	return await call_rpc("server_submit_score", {
+		"p_score": score,
+		"p_play_seconds": play_seconds,
+	})
+
+func record_help_rpc(op_id: String, host_id: String, action_type: String) -> Variant:
+	return await call_rpc("server_record_help", {
+		"p_op_id": op_id,
+		"p_host_id": host_id,
+		"p_action_type": action_type,
+	})
+
+func start_visit_rpc(op_id: String, host_id: String) -> Variant:
+	return await call_rpc("server_start_visit", {
+		"p_op_id": op_id,
+		"p_host_id": host_id,
+	})
+
+func end_visit_rpc(visit_id: String) -> Variant:
+	return await call_rpc("server_end_visit", {"p_visit_id": visit_id})
+
 
 # Social stubs (remote not implemented; local mode returns empty)
 func search_players(_q: String) -> Array:
