@@ -791,6 +791,7 @@ declare
   v_station jsonb;
   v_result jsonb;
   v_existing public.server_operations%rowtype;
+  v_inserted boolean := false;
 begin
   if v_uid is null then
     return jsonb_build_object('ok', false, 'reason', 'unauthenticated');
@@ -800,6 +801,7 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'missing_op_id');
   end if;
 
+  -- Replay by the same owner: return the stored outcome, never charge again.
   select * into v_existing from public.server_operations
   where op_id = p_op_id and user_id = v_uid and kind = 'expansion';
   if found then
@@ -854,6 +856,24 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'insufficient_balance');
   end if;
 
+  -- Reserve the op id before mutating the save. The unique op_id closes the
+  -- concurrent window and lets a foreign owner be rejected instead of silently
+  -- skipping the insert.
+  insert into public.server_operations (op_id, user_id, kind, result)
+  values (p_op_id, v_uid, 'expansion', null)
+  on conflict (op_id) do nothing
+  returning true into v_inserted;
+
+  if not coalesce(v_inserted, false) then
+    select * into v_existing from public.server_operations where op_id = p_op_id;
+    if v_existing.user_id <> v_uid then
+      perform public.server_log_rejection('expansion', 'op_owner_mismatch', p_op_id);
+      return jsonb_build_object('ok', false, 'reason', 'op_owner_mismatch');
+    end if;
+    return coalesce(v_existing.result, jsonb_build_object('ok', true, 'duplicate', true))
+      || jsonb_build_object('duplicate', true);
+  end if;
+
   v_state := jsonb_set(v_state, '{coins}', to_jsonb(v_coins - v_exp.cost));
   v_state := jsonb_set(v_state, '{expansions}', v_owned || jsonb_build_array(p_expansion_id));
   v_state := jsonb_set(v_state, '{expansion_bought}', 'true'::jsonb);
@@ -884,9 +904,9 @@ begin
     'authoritative', true
   );
 
-  insert into public.server_operations (op_id, user_id, kind, result)
-  values (p_op_id, v_uid, 'expansion', v_result)
-  on conflict (op_id) do nothing;
+  update public.server_operations
+  set result = v_result
+  where op_id = p_op_id and user_id = v_uid and kind = 'expansion';
 
   return v_result;
 end;

@@ -78,11 +78,16 @@ func _buy_expansion(e: Dictionary, btn: Button) -> void:
 				str(e.get("description", "")), capacity, GameState.max_customers()]
 		return
 	var cost := int(e.get("cost", 0))
-	var res: Dictionary = ServerValidation.purchase_expansion({
+	var req := {
 		"op_id": "expansion_%s_%s_%d" % [GameState.player_id, eid, Time.get_ticks_usec()],
 		"expansion_id": eid,
 		"claimed_cost": cost,
-	})
+	}
+	var res: Dictionary
+	if ServerValidation.is_remote():
+		res = await ServerValidation.purchase_expansion_remote(req)
+	else:
+		res = ServerValidation.purchase_expansion(req)
 	_armed_expansion = ""
 	if bool(res.get("ok", false)):
 		btn.disabled = true
@@ -102,11 +107,16 @@ func _expand(btn: Button) -> void:
 	# Legacy entry point kept for the existing flow/tests: builds the salão.
 	if GameState.has_expansion("salao"):
 		return
-	var res: Dictionary = ServerValidation.purchase_expansion({
+	var req := {
 		"op_id": "expansion_%s_salao_%d" % [GameState.player_id, Time.get_ticks_usec()],
 		"expansion_id": "salao",
 		"claimed_cost": 300,
-	})
+	}
+	var res: Dictionary
+	if ServerValidation.is_remote():
+		res = await ServerValidation.purchase_expansion_remote(req)
+	else:
+		res = ServerValidation.purchase_expansion(req)
 	if not bool(res.get("ok", false)):
 		return
 	btn.disabled = true

@@ -26,7 +26,7 @@ construídas. `Main._spawn_customer()` respeita esse limite, e
 3. Em `LOCAL_MOCK` (somente editor/debug) `ServerValidation.purchase_expansion`
    valida contra `ServerRules.expansion_allowed` e devolve
    `authoritative = false`.
-4. Em `REMOTE`, `purchase_expansion_remote` chama
+4. Em `REMOTE`, a Loja e o Gerenciar usam `purchase_expansion_remote`, que chama
    `server_purchase_expansion`; o saldo aplicado vem do servidor
    (`reconcile_expansion`), nunca do cliente. Replay do mesmo `op_id` devolve
    `duplicate = true` sem cobrar de novo; comprar algo já possuído com outro
@@ -36,7 +36,12 @@ construídas. `Main._spawn_customer()` respeita esse limite, e
 
 Rejeições: `unknown_expansion`, `already_owned`, `level_too_low`,
 `prerequisite_missing`, `cost_mismatch`, `insufficient_balance`,
-`missing_op_id`.
+`missing_op_id` e `op_owner_mismatch` (operação pertence a outro usuário).
+
+No SQL, o `op_id` é reservado com `insert ... on conflict do nothing returning`
+antes de mutar o save: replay do mesmo dono devolve o resultado com
+`duplicate = true`, e um `op_id` de outro usuário é rejeitado com
+`op_owner_mismatch`, sem cobrança.
 
 ## Persistência
 

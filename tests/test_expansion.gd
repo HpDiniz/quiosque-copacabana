@@ -252,3 +252,72 @@ func test_expansion_is_rejected_without_debug_mock_permission() -> void:
 	var text := FileAccess.get_file_as_string("res://scripts/autoload/ServerValidation.gd")
 	assert_true(text.contains('"expansion", "server_validation_required"'),
 		"release sem servidor nao compra ampliacao")
+
+
+func test_shop_remote_buys_through_rpc_and_applies_server_state() -> void:
+	var fake := FakeTransport.new()
+	fake.responses["server_purchase_expansion"] = {
+		"ok": true, "duplicate": false, "expansion_id": "salao",
+		"coins": 640, "capacity": 6, "authoritative": true}
+	ServerValidation.set_fake_transport(fake)
+	var shop = load("res://scripts/ui/Shop.gd").new()
+	add_child_autofree(shop)
+	var expansion := Content.find_expansion("salao")
+	var btn := Button.new()
+	add_child_autofree(btn)
+	await shop._buy_expansion(expansion, btn)
+	assert_eq(fake.calls.size(), 0, "primeiro toque e so pre-visualizacao")
+	assert_eq(GameState.coins, 1000)
+	await shop._buy_expansion(expansion, btn)
+	assert_eq(fake.calls.size(), 1, "REMOTE usa a RPC")
+	assert_eq(fake.calls[0]["name"], "server_purchase_expansion")
+	assert_eq(fake.calls[0]["payload"]["p_expansion_id"], "salao")
+	assert_eq(fake.calls[0]["payload"]["p_claimed_cost"], 300)
+	assert_eq(GameState.coins, 640, "saldo absoluto do servidor")
+	assert_true(GameState.has_expansion("salao"), "aplicada apos ok")
+	assert_eq(GameState.max_customers(), 6)
+	assert_true(btn.disabled, "botao marcado como construido")
+
+
+func test_shop_remote_rejection_marks_nothing() -> void:
+	var fake := FakeTransport.new()
+	fake.responses["server_purchase_expansion"] = {"ok": false, "reason": "insufficient_balance"}
+	ServerValidation.set_fake_transport(fake)
+	var shop = load("res://scripts/ui/Shop.gd").new()
+	add_child_autofree(shop)
+	var expansion := Content.find_expansion("salao")
+	var btn := Button.new()
+	add_child_autofree(btn)
+	await shop._buy_expansion(expansion, btn)
+	await shop._buy_expansion(expansion, btn)
+	assert_eq(fake.calls.size(), 1)
+	assert_eq(GameState.coins, 1000, "nada debitado")
+	assert_false(GameState.has_expansion("salao"))
+	assert_false(btn.disabled, "nao marca construida")
+
+
+func test_shop_legacy_expand_uses_remote_when_configured() -> void:
+	var fake := FakeTransport.new()
+	fake.responses["server_purchase_expansion"] = {
+		"ok": true, "duplicate": false, "expansion_id": "salao",
+		"coins": 700, "capacity": 6, "authoritative": true}
+	ServerValidation.set_fake_transport(fake)
+	var shop = load("res://scripts/ui/Shop.gd").new()
+	add_child_autofree(shop)
+	var btn := Button.new()
+	add_child_autofree(btn)
+	await shop._expand(btn)
+	assert_eq(fake.calls.size(), 1, "fluxo legado tambem usa a RPC")
+	assert_eq(GameState.coins, 700)
+	assert_true(GameState.has_expansion("salao"))
+	assert_true(btn.disabled)
+
+
+func test_sql_expansion_reserves_op_and_rejects_foreign_owner() -> void:
+	var sql := FileAccess.get_file_as_string("res://supabase_migration_v3.sql")
+	assert_true(sql.contains("v_inserted boolean := false"), "flag de reserva")
+	assert_true(sql.contains("returning true into v_inserted"), "reserva com returning")
+	assert_true(sql.contains("'expansion', 'op_owner_mismatch'"), "log de dono estranho")
+	assert_true(sql.contains("'reason', 'op_owner_mismatch'"), "rejeita dono estranho")
+	assert_true(sql.contains("update public.server_operations\n  set result = v_result\n  where op_id = p_op_id and user_id = v_uid and kind = 'expansion'"),
+		"grava resultado na reserva")
