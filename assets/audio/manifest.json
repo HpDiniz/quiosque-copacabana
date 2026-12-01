@@ -1,0 +1,700 @@
+{
+  "summary": {
+    "generated_utc": "2026-12-01T00:09:53.770411Z",
+    "toolchain": "python3 + numpy + soundfile 0.14.0 (libsndfile 1.2.2); sem ffmpeg; venv local; sem instalação global; sem rede",
+    "source": {
+      "repo": "https://github.com/HpDiniz/quiosque-copacabana.git",
+      "commit": "44bbc79f6872cdba4fb023f8c5cf19dee778dd68",
+      "dir": "assets/audio"
+    },
+    "target_sample_rate": 44100,
+    "rms_target_one_shot_dbfs": -20.0,
+    "rms_target_ambient_dbfs": -18.0,
+    "peak_cap_dbtp": -1.0,
+    "peak_measure": "aprox. dBTP (oversampling 4x, linear); verificado após re-encode; sem ffmpeg",
+    "coin_cascade_s": 1.8,
+    "clicks_min_s": 0.06,
+    "total_files": 27
+  },
+  "files": [
+    {
+      "file": "music/gameplay/mus_gameplay_shop_theme_loop.ogg",
+      "kind": "music_loop",
+      "source": "music/gameplay/mus_gameplay_shop_theme_loop.ogg",
+      "src_duration_s": 88.0,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -0.28,
+      "src_rms_dbfs": -16.61,
+      "duration_s": 87.8699,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -17.52,
+      "peak_dbfs": -1.18,
+      "peak_dbtp_approx": -1.18,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "P1: silêncio inicial removido + costura de loop crossfade + pico<=-1dBTP; nível equilibrado"
+      ],
+      "seam": {
+        "seam_before": {
+          "step": 0.04401,
+          "env_before_db": -28.44,
+          "env_after_db": -16.28,
+          "step_db": -27.13
+        },
+        "seam_after": {
+          "step": 0.0073,
+          "env_before_db": -28.02,
+          "env_after_db": -26.85,
+          "step_db": -42.73
+        }
+      },
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "music/jingles/jgl_achievement_small_01.ogg",
+      "kind": "one_shot",
+      "source": "music/jingles/jgl_achievement_small_01.ogg",
+      "src_duration_s": 0.2841,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -4.05,
+      "src_rms_dbfs": -15.82,
+      "duration_s": 0.2415,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.18,
+      "peak_dbfs": -11.15,
+      "peak_dbtp_approx": -11.15,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ambient/beach/amb_beach_wind_loop.mp3",
+      "kind": "loop_ambient",
+      "source": "sfx/ambient/beach/amb_beach_wind_loop.mp3",
+      "src_duration_s": 125.5003,
+      "src_sample_rate": 24000,
+      "src_peak_dbfs": -0.99,
+      "src_rms_dbfs": -24.08,
+      "duration_s": 125.4503,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "MPEG_LAYER_III",
+      "rms_dbfs": -18.19,
+      "peak_dbfs": -8.26,
+      "peak_dbtp_approx": -8.26,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "upsample 24000Hz->44100Hz (sem conteúdo novo; P6)",
+        "loop suprimido silêncio + crossfade costura (P6/P7) + RMS audível"
+      ],
+      "seam": {
+        "seam_before": {
+          "step": 0.01302,
+          "env_before_db": -26.57,
+          "env_after_db": -28.44,
+          "step_db": -37.71
+        },
+        "seam_after": {
+          "step": 0.00333,
+          "env_before_db": -27.69,
+          "env_after_db": -28.15,
+          "step_db": -49.56
+        }
+      },
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ambient/kitchen/amb_kitchen_fry_sizzle_loop.mp3",
+      "kind": "loop_ambient",
+      "source": "sfx/ambient/kitchen/amb_kitchen_fry_sizzle_loop.mp3",
+      "src_duration_s": 16.898,
+      "src_sample_rate": 24000,
+      "src_peak_dbfs": -1.03,
+      "src_rms_dbfs": -23.78,
+      "duration_s": 16.848,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "MPEG_LAYER_III",
+      "rms_dbfs": -18.14,
+      "peak_dbfs": -7.37,
+      "peak_dbtp_approx": -7.37,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "upsample 24000Hz->44100Hz (sem conteúdo novo; P6)",
+        "loop suprimido silêncio + crossfade costura (P6/P7) + RMS audível"
+      ],
+      "seam": {
+        "seam_before": {
+          "step": 0.14317,
+          "env_before_db": -23.61,
+          "env_after_db": -25.78,
+          "step_db": -16.88
+        },
+        "seam_after": {
+          "step": 0.01066,
+          "env_before_db": -23.62,
+          "env_after_db": -24.96,
+          "step_db": -39.45
+        }
+      },
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/gameplay/cooking/sfx_cooking_can_open_01.mp3",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/cooking/sfx_cooking_can_open_01.mp3",
+      "src_duration_s": 2.8471,
+      "src_sample_rate": 22050,
+      "src_peak_dbfs": -1.02,
+      "src_rms_dbfs": -25.47,
+      "duration_s": 1.5212,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "MPEG_LAYER_III",
+      "rms_dbfs": -20.32,
+      "peak_dbfs": -6.0,
+      "peak_dbtp_approx": -6.0,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "upsample 22050Hz->44100Hz (sem conteúdo novo; P6)",
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)",
+        "cauda silenciosa final removida (P6)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/gameplay/customers/sfx_customers_happy_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/customers/sfx_customers_happy_01.ogg",
+      "src_duration_s": 0.539,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -0.96,
+      "src_rms_dbfs": -14.88,
+      "duration_s": 0.5293,
+      "sample_rate": 44100,
+      "channels": 1,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.14,
+      "peak_dbfs": -9.74,
+      "peak_dbtp_approx": -9.74,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/gameplay/customers/sfx_customers_impatient_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/customers/sfx_customers_impatient_01.ogg",
+      "src_duration_s": 0.1646,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": 0.58,
+      "src_rms_dbfs": -17.52,
+      "duration_s": 0.1646,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.52,
+      "peak_dbfs": -6.25,
+      "peak_dbtp_approx": -6.25,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 2,
+      "clipping_removed": true
+    },
+    {
+      "file": "sfx/gameplay/economy/sfx_economy_coin_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/economy/sfx_economy_coin_01.ogg",
+      "src_duration_s": 0.1725,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -2.08,
+      "src_rms_dbfs": -25.16,
+      "duration_s": 0.1498,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.85,
+      "peak_dbfs": -2.2,
+      "peak_dbtp_approx": -2.2,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/gameplay/economy/sfx_economy_coin_cascade.mp3",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/economy/sfx_economy_coin_cascade.mp3",
+      "src_duration_s": 20.0146,
+      "src_sample_rate": 24000,
+      "src_peak_dbfs": -0.45,
+      "src_rms_dbfs": -29.01,
+      "duration_s": 1.8,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "MPEG_LAYER_III",
+      "rms_dbfs": -20.13,
+      "peak_dbfs": -7.13,
+      "peak_dbtp_approx": -7.13,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "upsample 24000Hz->44100Hz (sem conteúdo novo; P6)",
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)",
+        "P2: recortado para 1.8s (cascata única), fade-out, 1 voz curta"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/gameplay/economy/sfx_economy_purchase_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/economy/sfx_economy_purchase_01.ogg",
+      "src_duration_s": 0.6163,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -0.31,
+      "src_rms_dbfs": -31.1,
+      "duration_s": 0.5783,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.77,
+      "peak_dbfs": -3.47,
+      "peak_dbtp_approx": -3.47,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/gameplay/kitchen/sfx_kitchen_prep_chop_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/kitchen/sfx_kitchen_prep_chop_01.ogg",
+      "src_duration_s": 0.2402,
+      "src_sample_rate": 48000,
+      "src_peak_dbfs": 0.49,
+      "src_rms_dbfs": -18.46,
+      "duration_s": 0.2402,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.61,
+      "peak_dbfs": -5.36,
+      "peak_dbtp_approx": -5.36,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "upsample 48000Hz->44100Hz (sem conteúdo novo; P6)",
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 16,
+      "clipping_removed": true
+    },
+    {
+      "file": "sfx/gameplay/movement/sfx_movement_footstep_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/movement/sfx_movement_footstep_01.ogg",
+      "src_duration_s": 0.2489,
+      "src_sample_rate": 48000,
+      "src_peak_dbfs": 0.33,
+      "src_rms_dbfs": -19.72,
+      "duration_s": 0.2302,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.36,
+      "peak_dbfs": -7.22,
+      "peak_dbtp_approx": -7.22,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "upsample 48000Hz->44100Hz (sem conteúdo novo; P6)",
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 5,
+      "clipping_removed": true
+    },
+    {
+      "file": "sfx/gameplay/movement/sfx_movement_footstep_02.ogg",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/movement/sfx_movement_footstep_02.ogg",
+      "src_duration_s": 0.2825,
+      "src_sample_rate": 48000,
+      "src_peak_dbfs": 0.24,
+      "src_rms_dbfs": -18.3,
+      "duration_s": 0.2661,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.36,
+      "peak_dbfs": -6.47,
+      "peak_dbtp_approx": -6.47,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "upsample 48000Hz->44100Hz (sem conteúdo novo; P6)",
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 14,
+      "clipping_removed": true
+    },
+    {
+      "file": "sfx/gameplay/movement/sfx_movement_footstep_03.ogg",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/movement/sfx_movement_footstep_03.ogg",
+      "src_duration_s": 0.2421,
+      "src_sample_rate": 48000,
+      "src_peak_dbfs": -1.18,
+      "src_rms_dbfs": -22.13,
+      "duration_s": 0.2262,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.34,
+      "peak_dbfs": -7.22,
+      "peak_dbtp_approx": -7.22,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "upsample 48000Hz->44100Hz (sem conteúdo novo; P6)",
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/gameplay/serving/sfx_serving_place_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/serving/sfx_serving_place_01.ogg",
+      "src_duration_s": 0.1387,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -1.24,
+      "src_rms_dbfs": -20.33,
+      "duration_s": 0.1387,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.31,
+      "peak_dbfs": -7.99,
+      "peak_dbtp_approx": -7.99,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ui/clicks/ui_click_primary_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/ui/clicks/ui_click_primary_01.ogg",
+      "src_duration_s": 0.1,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -1.35,
+      "src_rms_dbfs": -26.52,
+      "duration_s": 0.08,
+      "sample_rate": 44100,
+      "channels": 1,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.6,
+      "peak_dbfs": -5.4,
+      "peak_dbtp_approx": -5.4,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)",
+        "clique padronizado >=60ms com cauda (P3)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ui/clicks/ui_click_primary_02.ogg",
+      "kind": "one_shot",
+      "source": "sfx/ui/clicks/ui_click_primary_02.ogg",
+      "src_duration_s": 0.01,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -0.85,
+      "src_rms_dbfs": -15.52,
+      "duration_s": 0.08,
+      "sample_rate": 44100,
+      "channels": 1,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.71,
+      "peak_dbfs": -5.53,
+      "peak_dbtp_approx": -5.53,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)",
+        "clique padronizado >=60ms com cauda (P3)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ui/clicks/ui_click_primary_03.ogg",
+      "kind": "one_shot",
+      "source": "sfx/ui/clicks/ui_click_primary_03.ogg",
+      "src_duration_s": 0.01,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -1.36,
+      "src_rms_dbfs": -16.02,
+      "duration_s": 0.08,
+      "sample_rate": 44100,
+      "channels": 1,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.7,
+      "peak_dbfs": -6.1,
+      "peak_dbtp_approx": -6.1,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)",
+        "clique padronizado >=60ms com cauda (P3)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ui/clicks/ui_click_primary_04.ogg",
+      "kind": "one_shot",
+      "source": "sfx/ui/clicks/ui_click_primary_04.ogg",
+      "src_duration_s": 0.01,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -1.23,
+      "src_rms_dbfs": -15.26,
+      "duration_s": 0.08,
+      "sample_rate": 44100,
+      "channels": 1,
+      "subtype": "VORBIS",
+      "rms_dbfs": -21.78,
+      "peak_dbfs": -2.74,
+      "peak_dbtp_approx": -2.74,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)",
+        "clique padronizado >=60ms com cauda (P3)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ui/feedback/ui_feedback_error_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/ui/feedback/ui_feedback_error_01.ogg",
+      "src_duration_s": 0.1646,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -0.8,
+      "src_rms_dbfs": -19.07,
+      "duration_s": 0.1646,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.49,
+      "peak_dbfs": -6.98,
+      "peak_dbtp_approx": -6.98,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ui/feedback/ui_feedback_fail_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/ui/feedback/ui_feedback_fail_01.ogg",
+      "src_duration_s": 0.7837,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -0.63,
+      "src_rms_dbfs": -10.09,
+      "duration_s": 0.6292,
+      "sample_rate": 44100,
+      "channels": 1,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.06,
+      "peak_dbfs": -12.83,
+      "peak_dbtp_approx": -12.83,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ui/menus/ui_menu_back_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/ui/menus/ui_menu_back_01.ogg",
+      "src_duration_s": 0.0639,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -0.96,
+      "src_rms_dbfs": -21.45,
+      "duration_s": 0.0608,
+      "sample_rate": 44100,
+      "channels": 1,
+      "subtype": "VORBIS",
+      "rms_dbfs": -21.08,
+      "peak_dbfs": -5.21,
+      "peak_dbtp_approx": -5.21,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ui/menus/ui_menu_close_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/ui/menus/ui_menu_close_01.ogg",
+      "src_duration_s": 0.1478,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -0.92,
+      "src_rms_dbfs": -14.77,
+      "duration_s": 0.1478,
+      "sample_rate": 44100,
+      "channels": 1,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.8,
+      "peak_dbfs": -10.41,
+      "peak_dbtp_approx": -10.41,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ui/notifications/ui_notify_confirm_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/ui/notifications/ui_notify_confirm_01.ogg",
+      "src_duration_s": 0.2898,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -0.93,
+      "src_rms_dbfs": -11.31,
+      "duration_s": 0.2898,
+      "sample_rate": 44100,
+      "channels": 1,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.05,
+      "peak_dbfs": -11.65,
+      "peak_dbtp_approx": -11.65,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/ui/notifications/ui_notify_success_01.ogg",
+      "kind": "one_shot",
+      "source": "sfx/ui/notifications/ui_notify_success_01.ogg",
+      "src_duration_s": 0.5486,
+      "src_sample_rate": 44100,
+      "src_peak_dbfs": -0.06,
+      "src_rms_dbfs": -11.77,
+      "duration_s": 0.386,
+      "sample_rate": 44100,
+      "channels": 1,
+      "subtype": "VORBIS",
+      "rms_dbfs": -20.16,
+      "peak_dbfs": -11.29,
+      "peak_dbtp_approx": -11.29,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "notes": [
+        "trim silêncio + fades + RMS -20dBFS + pico<=-1dBTP + clipagem removida (P3/P4/P5)"
+      ],
+      "src_full_scale_samples": 0,
+      "clipping_removed": false
+    },
+    {
+      "file": "sfx/gameplay/economy/sfx_economy_coin_cascade.wav",
+      "kind": "one_shot",
+      "source": "sfx/gameplay/economy/sfx_economy_coin_cascade.mp3",
+      "extra": "P2 exact 1.8s PCM16",
+      "duration_s": 1.8,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "PCM_16",
+      "rms_dbfs": -20.15,
+      "peak_dbfs": -11.2,
+      "peak_dbtp_approx": -11.2,
+      "full_scale_samples": 0,
+      "attempts": 1
+    },
+    {
+      "file": "music/gameplay/springyspringo_-_bossa_hd.mp3",
+      "kind": "music_loop",
+      "source": "SpringySpringo — Bossa Shop Theme HD (OpenGameArt, CC0; licença dupla CC-BY 3.0/CC0)",
+      "src_duration_s": 87.156,
+      "duration_s": 84.8223,
+      "sample_rate": 44100,
+      "channels": 2,
+      "subtype": "MPEG_LAYER_III",
+      "rms_dbfs": -17.98,
+      "peak_dbfs": -1.11,
+      "peak_dbtp_approx": -1.11,
+      "full_scale_samples": 0,
+      "attempts": 1,
+      "seam": {
+        "seam_before": {
+          "step": 0.00272,
+          "env_before_db": -62.52,
+          "env_after_db": -25.36,
+          "step_db": -51.31
+        },
+        "seam_after": {
+          "step": 9e-05,
+          "env_before_db": -61.98,
+          "env_after_db": -42.4,
+          "step_db": -81.14
+        }
+      },
+      "notes": [
+        "silêncio final removido (1,7s) + costura de loop + pico<=-1dBTP",
+        "CC0: sem atribuição obrigatória; crédito registrado em CREDITS"
+      ]
+    }
+  ]
+}

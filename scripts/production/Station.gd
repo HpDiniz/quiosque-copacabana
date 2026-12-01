@@ -15,6 +15,7 @@ func _process(delta: float) -> void:
 	if current == "" and queue.size() > 0:
 		current = queue.pop_front()
 		timer = Economy.production_time(current, level)
+		AudioManager.play_sfx("prep_chop", AudioManager.BUS_SFX, -3.0, 0.08)
 		_show_product(current)
 		var vapor = get_node_or_null("Vapor")
 		if vapor: vapor.emitting = true
@@ -24,6 +25,7 @@ func _process(delta: float) -> void:
 		timer -= delta
 		if timer <= 0:
 			produced.emit(current)
+			AudioManager.play_sfx("can_open", AudioManager.BUS_SFX, -2.0, 0.06)
 			GameState.add_inventory(current, 1)
 			# visual: ready
 			var vapor = get_node_or_null("Vapor")
