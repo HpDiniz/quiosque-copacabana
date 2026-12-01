@@ -6,6 +6,7 @@ var recipes: Array = []
 var customers: Array = []
 var stations: Array = []
 var upgrades: Array = []
+var expansions: Array = []
 var xp_table: Array = []
 var balance: Dictionary = {}
 
@@ -18,6 +19,7 @@ func _load_all() -> void:
 	customers = _load_json("res://resources/data/customers.json")
 	stations = _load_json("res://resources/data/stations.json")
 	upgrades = _load_json("res://resources/data/upgrades.json")
+	expansions = _load_json("res://resources/data/expansions.json")
 	xp_table = _load_json("res://resources/data/xp.json")
 	var b = _load_json("res://resources/data/balance.json")
 	if typeof(b) == TYPE_DICTIONARY:
@@ -41,6 +43,11 @@ func find_product(id: String) -> Dictionary:
 func find_recipe(id: String) -> Dictionary:
 	for r in recipes:
 		if r.get("id","") == id: return r
+	return {}
+
+func find_expansion(id: String) -> Dictionary:
+	for e in expansions:
+		if e.get("id","") == id: return e
 	return {}
 
 func find_station(id: String) -> Dictionary:

@@ -2,6 +2,8 @@ extends PopupPanel
 
 var quiosque_ref: Node
 var area_ref: ColorRect
+var _armed_expansion: String = ""
+var _desc_label: Label
 
 func _ready() -> void:
 	theme = load("res://resources/theme/Theme.tres")
@@ -20,16 +22,27 @@ func _ready() -> void:
 			btn.text = "%s - comprado" % u.get("name","")
 		btn.pressed.connect(func(): _buy(u, btn))
 		vbox.add_child(btn)
-	# expansion
-	var exp := Button.new()
-	if GameState.expansion_bought:
-		exp.disabled = true
-		exp.text = "Expansao - comprada"
-	else:
-		exp.text = "Expandir cozinha - 300"
-	exp.pressed.connect(func(): _expand(exp))
-	vbox.add_child(exp)
-	if GameState.expansion_bought and area_ref:
+	# expansions: preview + two-touch confirmation
+	var exp_title := Label.new()
+	exp_title.text = "Ampliações"
+	exp_title.add_theme_font_size_override("font_size", 22)
+	vbox.add_child(exp_title)
+	_desc_label = Label.new()
+	_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_desc_label.text = "Toque em uma ampliação para ver a pré-visualização."
+	vbox.add_child(_desc_label)
+	for e in Content.expansions:
+		var exp := Button.new()
+		var eid := str(e.get("id", ""))
+		exp.custom_minimum_size = Vector2(0, 72)
+		if GameState.has_expansion(eid):
+			exp.disabled = true
+			exp.text = "%s - construída" % str(e.get("name", eid))
+		else:
+			exp.text = "%s - %d moedas" % [str(e.get("name", eid)), int(e.get("cost", 0))]
+		exp.pressed.connect(func(): _buy_expansion(e, exp))
+		vbox.add_child(exp)
+	if GameState.has_expansion("salao") and area_ref:
 		area_ref.visible = false
 	# customization
 	var theme_btn := Button.new()
@@ -52,12 +65,50 @@ func _buy(u: Dictionary, btn: Button) -> void:
 	btn.disabled = true
 	btn.text = "%s - comprado" % u.get("name","")
 
+func _buy_expansion(e: Dictionary, btn: Button) -> void:
+	var eid := str(e.get("id", ""))
+	if GameState.has_expansion(eid):
+		return
+	if _armed_expansion != eid:
+		_armed_expansion = eid
+		btn.text = "Confirmar: %s (%d)" % [str(e.get("name", eid)), int(e.get("cost", 0))]
+		if _desc_label:
+			var capacity := int(e.get("capacity", 0))
+			_desc_label.text = "%s\nCapacidade +%d · Lugares agora: %d\nToque de novo para confirmar." % [
+				str(e.get("description", "")), capacity, GameState.max_customers()]
+		return
+	var cost := int(e.get("cost", 0))
+	var res: Dictionary = ServerValidation.purchase_expansion({
+		"op_id": "expansion_%s_%s_%d" % [GameState.player_id, eid, Time.get_ticks_usec()],
+		"expansion_id": eid,
+		"claimed_cost": cost,
+	})
+	_armed_expansion = ""
+	if bool(res.get("ok", false)):
+		btn.disabled = true
+		btn.text = "%s - construída" % str(e.get("name", eid))
+		if _desc_label:
+			_desc_label.text = "Construída: %s" % str(e.get("name", eid))
+		if area_ref and GameState.has_expansion("salao"):
+			area_ref.visible = false
+		SaveManager.force_save()
+	else:
+		btn.text = "%s - %d moedas" % [str(e.get("name", eid)), cost]
+		if _desc_label:
+			_desc_label.text = "Recusado: %s" % str(res.get("reason", "erro"))
+
+
 func _expand(btn: Button) -> void:
-	if GameState.expansion_bought:
+	# Legacy entry point kept for the existing flow/tests: builds the salão.
+	if GameState.has_expansion("salao"):
 		return
-	if not GameState.spend_coins(300):
+	var res: Dictionary = ServerValidation.purchase_expansion({
+		"op_id": "expansion_%s_salao_%d" % [GameState.player_id, Time.get_ticks_usec()],
+		"expansion_id": "salao",
+		"claimed_cost": 300,
+	})
+	if not bool(res.get("ok", false)):
 		return
-	GameState.expansion_bought = true
 	btn.disabled = true
 	btn.text = "Expansao - comprada"
 	if area_ref:
