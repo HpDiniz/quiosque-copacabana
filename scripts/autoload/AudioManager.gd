@@ -44,6 +44,7 @@ const SFX_LIBRARY := {
 	"can_open": ["res://assets/audio/sfx/gameplay/cooking/sfx_cooking_can_open_01.mp3"],
 	"serve_place": ["res://assets/audio/sfx/gameplay/serving/sfx_serving_place_01.ogg"],
 	"customer_happy": ["res://assets/audio/sfx/gameplay/customers/sfx_customers_happy_01.ogg"],
+	"customer_greeting": ["res://assets/audio/sfx/gameplay/customers/sfx_customers_happy_01.ogg"],
 	"customer_impatient": ["res://assets/audio/sfx/gameplay/customers/sfx_customers_impatient_01.ogg"],
 	"footstep_01": ["res://assets/audio/sfx/gameplay/movement/sfx_movement_footstep_01.ogg"],
 	"footstep_02": ["res://assets/audio/sfx/gameplay/movement/sfx_movement_footstep_02.ogg"],
@@ -227,7 +228,7 @@ func play_serve() -> void:
 	play_sfx("serve_place", BUS_SFX, -2.0, 0.05)
 
 func play_customer_greeting() -> void:
-	play_sfx("customer_happy", BUS_SFX, -10.0, 0.12)
+	play_sfx("customer_greeting", BUS_SFX, -10.0, 0.12)
 
 func play_customer_happy() -> void:
 	play_sfx("customer_happy", BUS_SFX, -4.0, 0.05)

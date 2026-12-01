@@ -19,6 +19,7 @@ var anim_player: AnimationPlayer
 var current_anim: String = "idle"
 var is_served: bool = false
 var _impatient_warned: bool = false
+var _greeted: bool = false
 
 func setup(product_id: String, patience_base: float, pay_mult_base: float, cust_type: int = 0) -> void:
 	customer_type = cust_type
@@ -26,10 +27,17 @@ func setup(product_id: String, patience_base: float, pay_mult_base: float, cust_
 	patience = patience_base
 	max_patience = patience_base
 	pay_mult = pay_mult_base
+	greet()
 	
 	_update_product_icon()
 	
 	_setup_appearance()
+
+func greet() -> void:
+	if _greeted:
+		return
+	_greeted = true
+	AudioManager.play_customer_greeting()
 
 func _ready() -> void:
 	body_sprite = $Body

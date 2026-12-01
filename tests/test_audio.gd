@@ -77,6 +77,18 @@ func test_station_enqueue_and_production_play_sounds() -> void:
 	assert_gt(int(GameState.inventory.get("agua_coco", 0)), 0)
 	assert_true(AudioManager.played_history.has("can_open"), "coco pronto toca abrir lata")
 
+func test_customer_arrival_plays_greeting_once() -> void:
+	var main = load("res://scenes/Main.tscn").instantiate()
+	add_child_autofree(main)
+	await get_tree().process_frame
+	AudioManager.played_history.clear()
+	main._spawn_customer()
+	var count := 0
+	for key in AudioManager.played_history:
+		if key == "customer_greeting":
+			count += 1
+	assert_eq(count, 1, "chegada do cliente sauda uma vez")
+
 func test_customer_serve_plays_payment_and_happy() -> void:
 	GameState.inventory = {"agua_coco": 1}
 	GameState.coins = 0
