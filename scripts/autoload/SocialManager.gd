@@ -37,7 +37,11 @@ func list_pending(incoming: bool) -> Array:
 
 func start_visit(host_id: String) -> String:
 	var op := "visit_%s_%d" % [host_id, Time.get_ticks_usec()]
-	var res: Dictionary = ServerValidation.start_visit(host_id, op)
+	var res: Dictionary
+	if ServerValidation.is_remote():
+		res = await ServerValidation.start_visit_remote(host_id, op)
+	else:
+		res = ServerValidation.start_visit(host_id, op)
 	if not bool(res.get("ok", false)):
 		return ""
 	active_visit_id = str(res.get("visit_id", ""))
@@ -46,22 +50,36 @@ func start_visit(host_id: String) -> String:
 	return active_visit_id
 
 func end_visit(visit_id: String) -> void:
-	ServerValidation.end_visit(visit_id)
-	active_visit_id = ""
-	active_host_id = ""
+	var res: Dictionary
+	if ServerValidation.is_remote():
+		var op := "visit_end_%s_%d" % [visit_id, Time.get_ticks_usec()]
+		res = await ServerValidation.end_visit_remote(visit_id, op)
+	else:
+		res = ServerValidation.end_visit(visit_id)
+	if bool(res.get("ok", false)):
+		active_visit_id = ""
+		active_host_id = ""
 
 func fetch_visited_kiosk(host_id: String) -> Dictionary:
 	return {}
 
 func help_friend(host_id: String, action_type: String) -> Dictionary:
 	var op := "help_%s_%s_%d" % [host_id, action_type, Time.get_ticks_usec()]
-	var res: Dictionary = ServerValidation.help_friend(host_id, action_type, op)
+	var res: Dictionary
+	if ServerValidation.is_remote():
+		res = await ServerValidation.help_friend_remote(host_id, action_type, op)
+	else:
+		res = ServerValidation.help_friend(host_id, action_type, op)
 	if bool(res.get("allowed", false)):
 		help_received.emit(host_id, action_type)
 	return res
 
 func fetch_ranking(limit: int, offset: int) -> Array:
+	if ServerValidation.is_remote():
+		return await ServerValidation.fetch_ranking_remote(limit, offset)
 	return ServerValidation.fetch_ranking(limit, offset)
 
 func fetch_my_rank() -> Dictionary:
+	if ServerValidation.is_remote():
+		return await ServerValidation.fetch_my_rank_remote()
 	return ServerValidation.fetch_my_rank()

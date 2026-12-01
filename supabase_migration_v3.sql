@@ -59,6 +59,16 @@ on conflict (id) do update set
   base_cost = excluded.base_cost,
   unlock_level = excluded.unlock_level;
 
+create table if not exists public.server_player_state (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  started_at timestamptz not null default now()
+);
+
+alter table public.server_player_state enable row level security;
+drop policy if exists "users read own player state" on public.server_player_state;
+create policy "users read own player state" on public.server_player_state
+  for select using (auth.uid() = user_id);
+
 create table if not exists public.server_operations (
   op_id text primary key,
   user_id uuid not null default auth.uid(),
@@ -167,6 +177,10 @@ begin
     perform public.server_log_rejection('sale', 'product_locked', p_op_id);
     return jsonb_build_object('ok', false, 'reason', 'product_locked');
   end if;
+  if coalesce((v_state->>'level')::int, 1) < v_prod.unlock_level then
+    perform public.server_log_rejection('sale', 'level_too_low', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'level_too_low');
+  end if;
   if coalesce((v_state->'inventory'->>p_product_id)::int, 0) < 1 then
     perform public.server_log_rejection('sale', 'no_inventory', p_op_id);
     return jsonb_build_object('ok', false, 'reason', 'no_inventory');
@@ -189,6 +203,8 @@ begin
   v_result := jsonb_build_object(
     'ok', true,
     'duplicate', false,
+    'coins', coalesce((v_state->>'coins')::int, 0) + v_expected_price,
+    'xp', coalesce((v_state->>'xp')::int, 0) + v_expected_xp,
     'coins_delta', v_expected_price,
     'xp_delta', v_expected_xp,
     'authoritative', true
@@ -267,6 +283,20 @@ begin
     perform public.server_log_rejection('production', 'station_locked', p_op_id);
     return jsonb_build_object('ok', false, 'reason', 'station_locked');
   end if;
+  if not (v_state->'unlocked_products' ? p_product_id) then
+    perform public.server_log_rejection('production', 'product_locked', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'product_locked');
+  end if;
+  if coalesce((v_state->>'level')::int, 1) <
+      (select unlock_level from public.server_products where id = p_product_id) then
+    perform public.server_log_rejection('production', 'product_level_too_low', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'product_level_too_low');
+  end if;
+  if coalesce((v_state->>'level')::int, 1) <
+      (select unlock_level from public.server_stations where id = p_station_id) then
+    perform public.server_log_rejection('production', 'station_level_too_low', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'station_level_too_low');
+  end if;
 
   v_station := coalesce(v_state->'stations'->p_station_id, '{}'::jsonb);
   v_result := jsonb_build_object(
@@ -337,8 +367,8 @@ begin
   end if;
 
   select base_time into v_base from public.server_recipes where id = v_op.result->>'product_id';
-  v_station := coalesce(v_state->'stations'->(v_op.result->>'station_id'), '{}'::jsonb);
-  v_level := greatest(coalesce((v_station->>'level')::int, 1), 1);
+  -- Use the level registered when the operation started, not the current level.
+  v_level := greatest(coalesce((v_op.result->>'station_level')::int, 1), 1);
   v_mult := 1.0 + (v_level - 1) * 0.2;
   if (v_state->'purchased_upgrades') ? 'velocidade' then
     v_mult := v_mult * 1.2;
@@ -395,6 +425,7 @@ declare
   v_state jsonb;
   v_station jsonb;
   v_base int;
+  v_unlock int;
   v_level int;
   v_expected int;
   v_coins int;
@@ -410,7 +441,7 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'missing_op_id');
   end if;
 
-  select base_cost into v_base from public.server_stations where id = p_station_id;
+  select base_cost, unlock_level into v_base, v_unlock from public.server_stations where id = p_station_id;
   if not found then
     perform public.server_log_rejection('upgrade', 'unknown_station', p_op_id);
     return jsonb_build_object('ok', false, 'reason', 'unknown_station');
@@ -422,6 +453,10 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'no_save');
   end if;
 
+  if coalesce((v_state->>'level')::int, 1) < v_unlock then
+    perform public.server_log_rejection('upgrade', 'station_level_too_low', p_op_id);
+    return jsonb_build_object('ok', false, 'reason', 'station_level_too_low');
+  end if;
   v_station := coalesce(v_state->'stations'->p_station_id, '{}'::jsonb);
   v_level := greatest(coalesce((v_station->>'level')::int, 1), 1);
   v_expected := greatest(v_base, 100) * v_level;
@@ -455,6 +490,7 @@ begin
     'ok', true,
     'duplicate', false,
     'level', v_level + 1,
+    'coins', v_coins - v_expected,
     'coins_delta', -v_expected,
     'authoritative', true
   );
@@ -502,6 +538,8 @@ declare
   v_state jsonb;
   v_level int;
   v_ceiling bigint;
+  v_started timestamptz;
+  v_elapsed numeric;
 begin
   if v_uid is null then
     return jsonb_build_object('ok', false, 'reason', 'unauthenticated');
@@ -511,7 +549,12 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'no_save');
   end if;
   v_level := greatest(coalesce((v_state->>'level')::int, 1), 1);
-  v_ceiling := v_level * 120 + floor(greatest(coalesce(p_play_seconds, 0), 0) * 2);
+  -- Derive play time from server timestamps; never trust p_play_seconds.
+  insert into public.server_player_state (user_id) values (v_uid)
+  on conflict (user_id) do nothing;
+  select started_at into v_started from public.server_player_state where user_id = v_uid;
+  v_elapsed := least(greatest(extract(epoch from (clock_timestamp() - v_started)), 0), 604800);
+  v_ceiling := v_level * 120 + floor(v_elapsed * 2);
 
   if p_score < 0 then
     perform public.server_log_rejection('score', 'negative_score', '');
@@ -560,6 +603,10 @@ begin
   if v_uid is null then
     return jsonb_build_object('ok', false, 'reason', 'unauthenticated');
   end if;
+  if coalesce(p_op_id, '') = '' then
+    perform public.server_log_rejection('visit', 'missing_op_id', '');
+    return jsonb_build_object('ok', false, 'reason', 'missing_op_id');
+  end if;
   if p_host_id = v_uid then
     perform public.server_log_rejection('visit', 'self_visit', p_op_id);
     return jsonb_build_object('ok', false, 'reason', 'self_visit');
@@ -602,7 +649,7 @@ $$;
 
 grant execute on function public.server_start_visit(text, uuid) to authenticated;
 
-create or replace function public.server_end_visit(p_visit_id uuid)
+create or replace function public.server_end_visit(p_op_id text, p_visit_id uuid)
 returns jsonb
 language plpgsql
 security definer
@@ -614,6 +661,10 @@ begin
   if v_uid is null then
     return jsonb_build_object('ok', false, 'reason', 'unauthenticated');
   end if;
+  if coalesce(p_op_id, '') = '' then
+    perform public.server_log_rejection('visit', 'missing_op_id', '');
+    return jsonb_build_object('ok', false, 'reason', 'missing_op_id');
+  end if;
   update public.visits
   set ended_at = now()
   where id = p_visit_id and visitor_id = v_uid and ended_at is null;
@@ -624,7 +675,7 @@ begin
 end;
 $$;
 
-grant execute on function public.server_end_visit(uuid) to authenticated;
+grant execute on function public.server_end_visit(text, uuid) to authenticated;
 
 create or replace function public.server_record_help(
   p_op_id text,
@@ -644,6 +695,10 @@ declare
 begin
   if v_uid is null then
     return jsonb_build_object('ok', false, 'reason', 'unauthenticated');
+  end if;
+  if coalesce(p_op_id, '') = '' then
+    perform public.server_log_rejection('help', 'missing_op_id', '');
+    return jsonb_build_object('ok', false, 'reason', 'missing_op_id');
   end if;
   if p_action_type not in ('prep', 'accelerate', 'serve', 'bonus') then
     perform public.server_log_rejection('help', 'unknown_action', p_op_id);
@@ -691,3 +746,44 @@ end;
 $$;
 
 grant execute on function public.server_record_help(text, uuid, text) to authenticated;
+
+
+-- ------------------------------------------------------- ranking reads ---
+
+create or replace function public.server_fetch_ranking(
+  p_limit int default 50,
+  p_offset int default 0
+) returns jsonb
+language sql
+security definer
+set search_path = public, pg_temp
+as $$
+  select coalesce(
+    jsonb_agg(to_jsonb(r) order by r.score desc),
+    '[]'::jsonb
+  )
+  from (
+    select user_id, score, rank
+    from public.rankings
+    order by score desc, updated_at asc
+    limit greatest(coalesce(p_limit, 50), 0)
+    offset greatest(coalesce(p_offset, 0), 0)
+  ) r;
+$$;
+
+grant execute on function public.server_fetch_ranking(int, int) to authenticated;
+
+create or replace function public.server_my_rank()
+returns jsonb
+language sql
+security definer
+set search_path = public, pg_temp
+as $$
+  select coalesce(
+    (select jsonb_build_object('rank', rank, 'score', score)
+     from public.rankings where user_id = auth.uid()),
+    jsonb_build_object('rank', 0, 'score', 0)
+  );
+$$;
+
+grant execute on function public.server_my_rank() to authenticated;

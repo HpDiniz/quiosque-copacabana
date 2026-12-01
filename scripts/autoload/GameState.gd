@@ -273,6 +273,27 @@ func apply_state(d: Dictionary) -> void:
 	state_changed.emit()
 	avatar_changed.emit(avatar_variant, avatar_state)
 
+func reconcile_server_economy(new_coins: int, new_xp: int) -> void:
+	# Apply an absolute authoritative result after a remote RPC. Never additive.
+	coins = maxi(new_coins, 0)
+	xp = maxi(new_xp, 0)
+	coins_changed.emit(coins)
+	xp_changed.emit(xp)
+	_check_levelup()
+	state_changed.emit()
+
+
+func reconcile_station_upgrade(station_id: String, new_level: int, new_coins: int) -> void:
+	coins = maxi(new_coins, 0)
+	if not unlocked_stations.has(station_id):
+		unlocked_stations.append(station_id)
+	var queue: Array = stations.get(station_id, {}).get("queue", [])
+	stations[station_id] = {"level": maxi(new_level, 1), "queue": queue}
+	coins_changed.emit(coins)
+	state_changed.emit()
+	_mark_dirty()
+
+
 func load_local() -> void:
 	if not FileAccess.file_exists(SAVE_PATH): 
 		_init_default()

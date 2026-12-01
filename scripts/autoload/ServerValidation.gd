@@ -14,6 +14,27 @@ var _ranking: Array = []
 var _scores: Dictionary = {}
 var _active_visits: Dictionary = {}
 var _help_last: Dictionary = {}
+var _fake_transport: Object = null
+var _session_started_msec: int = Time.get_ticks_msec()
+const MAX_SESSION_SECONDS := 604800.0
+
+
+func set_fake_transport(transport: Object) -> void:
+	_fake_transport = transport
+
+
+func clear_fake_transport() -> void:
+	_fake_transport = null
+
+
+func _transport_call(function_name: String, payload: Dictionary) -> Variant:
+	if _fake_transport != null:
+		return _fake_transport.call_rpc(function_name, payload)
+	return await SupabaseClient.call_rpc(function_name, payload)
+
+
+func server_elapsed_seconds() -> float:
+	return minf(float(Time.get_ticks_msec() - _session_started_msec) / 1000.0, MAX_SESSION_SECONDS)
 
 
 func current_mode() -> int:
@@ -26,6 +47,8 @@ func current_mode() -> int:
 
 
 func is_remote() -> bool:
+	if _fake_transport != null:
+		return true
 	return current_mode() == Mode.REMOTE
 
 
@@ -51,13 +74,22 @@ func submit_sale(req: Dictionary) -> Dictionary:
 
 
 func submit_sale_remote(req: Dictionary) -> Dictionary:
-	var remote = await SupabaseClient.validate_sale_rpc(req)
+	var remote = await _transport_call("server_submit_sale", {
+		"p_op_id": str(req.get("op_id", "")),
+		"p_product_id": str(req.get("product_id", "")),
+		"p_customer_mult": float(req.get("customer_mult", 0.0)),
+		"p_claimed_price": int(req.get("claimed_price", -1)),
+		"p_claimed_xp": int(req.get("claimed_xp", -1)),
+	})
 	if typeof(remote) != TYPE_DICTIONARY:
 		return _reject("sale", "remote_unavailable", str(req.get("op_id", "")))
 	if bool(remote.get("ok", false)) and not bool(remote.get("duplicate", false)):
 		GameState.remove_inventory(str(req.get("product_id", "")), 1)
-		GameState.add_coins(int(remote.get("coins_delta", 0)))
-		GameState.add_xp(int(remote.get("xp_delta", 0)))
+		if remote.has("coins") and remote.has("xp"):
+			GameState.reconcile_server_economy(int(remote["coins"]), int(remote["xp"]))
+		else:
+			GameState.add_coins(int(remote.get("coins_delta", 0)))
+			GameState.add_xp(int(remote.get("xp_delta", 0)))
 	return remote
 
 
@@ -116,11 +148,22 @@ func claim_production(req: Dictionary) -> Dictionary:
 
 
 func claim_production_remote(req: Dictionary) -> Dictionary:
-	var remote = await SupabaseClient.claim_production_rpc(str(req.get("op_id", "")))
+	var remote = await _transport_call("server_claim_production", {"p_op_id": str(req.get("op_id", ""))})
 	if typeof(remote) != TYPE_DICTIONARY:
 		return _reject("production", "remote_unavailable", str(req.get("op_id", "")))
 	if bool(remote.get("ok", false)) and not bool(remote.get("duplicate", false)):
 		GameState.add_inventory(str(req.get("product_id", "")), 1)
+	return remote
+
+
+func start_production_remote(station_id: String, product_id: String, op_id: String) -> Dictionary:
+	var remote = await _transport_call("server_start_production", {
+		"p_op_id": op_id,
+		"p_station_id": station_id,
+		"p_product_id": product_id,
+	})
+	if typeof(remote) != TYPE_DICTIONARY:
+		return _reject("production", "remote_unavailable", op_id)
 	return remote
 
 
@@ -139,10 +182,18 @@ func _claim_production_local(req: Dictionary) -> Dictionary:
 	var product_id := str(req.get("product_id", ""))
 	var station_id := str(req.get("station_id", ""))
 	var claimed_level := int(req.get("station_level", 0))
-	if ServerRulesScript.station(station_id).is_empty():
+	var station_rules: Dictionary = ServerRulesScript.station(station_id)
+	if station_rules.is_empty():
 		return _reject("production", "unknown_station", op)
-	if not ServerRulesScript.RECIPES.has(product_id):
+	var product_rules: Dictionary = ServerRulesScript.product(product_id)
+	if product_rules.is_empty() or not ServerRulesScript.RECIPES.has(product_id):
 		return _reject("production", "unknown_product", op)
+	if not GameState.unlocked_products.has(product_id):
+		return _reject("production", "product_locked", op)
+	if GameState.level < int(product_rules.get("unlock_level", 1)):
+		return _reject("production", "product_level_too_low", op)
+	if GameState.level < int(station_rules.get("unlock_level", 1)):
+		return _reject("production", "station_level_too_low", op)
 
 	var server_level := GameState.station_level(station_id)
 	if server_level <= 0:
@@ -185,6 +236,11 @@ func upgrade_station(req: Dictionary) -> Dictionary:
 		dup["duplicate"] = true
 		return dup
 
+	var station_rules: Dictionary = ServerRulesScript.station(station_id)
+	if station_rules.is_empty():
+		return _reject("upgrade", "unknown_station", op)
+	if GameState.level < int(station_rules.get("unlock_level", 1)):
+		return _reject("upgrade", "station_level_too_low", op)
 	var current_level := GameState.station_level(station_id)
 	var reason := ServerRulesScript.station_upgrade_allowed(
 		station_id, claimed_cost, GameState.coins, current_level)
@@ -206,10 +262,18 @@ func upgrade_station(req: Dictionary) -> Dictionary:
 
 
 func upgrade_station_remote(req: Dictionary) -> Dictionary:
-	var remote = await SupabaseClient.upgrade_station_rpc(
-		str(req.get("station_id", "")), int(req.get("claimed_cost", -1)), str(req.get("op_id", "")))
+	var remote = await _transport_call("server_upgrade_station", {
+		"p_op_id": str(req.get("op_id", "")),
+		"p_station_id": str(req.get("station_id", "")),
+		"p_claimed_cost": int(req.get("claimed_cost", -1)),
+	})
 	if typeof(remote) != TYPE_DICTIONARY:
 		return _reject("upgrade", "remote_unavailable", str(req.get("op_id", "")))
+	if bool(remote.get("ok", false)) and not bool(remote.get("duplicate", false)):
+		GameState.reconcile_station_upgrade(
+			str(req.get("station_id", "")),
+			int(remote.get("level", 1)),
+			int(remote.get("coins", GameState.coins)))
 	return remote
 
 
@@ -217,7 +281,7 @@ func upgrade_station_remote(req: Dictionary) -> Dictionary:
 
 func submit_score(req: Dictionary) -> Dictionary:
 	var score := int(req.get("score", -1))
-	var elapsed := float(req.get("elapsed_seconds", 0.0))
+	var elapsed := server_elapsed_seconds()
 	var op := _op_key(str(req.get("op_id", "")))
 	if op == "":
 		return _reject("score", "missing_op_id", "")
@@ -250,16 +314,17 @@ func submit_score(req: Dictionary) -> Dictionary:
 
 
 func submit_score_remote(req: Dictionary) -> Dictionary:
-	var remote = await SupabaseClient.submit_score_rpc(
-		int(req.get("score", -1)), float(req.get("elapsed_seconds", 0.0)))
+	# The server derives play time from its own timestamps; the client value is ignored.
+	var remote = await _transport_call("server_submit_score", {
+		"p_score": int(req.get("score", -1)),
+		"p_play_seconds": 0.0,
+	})
 	if typeof(remote) != TYPE_DICTIONARY:
 		return _reject("score", "remote_unavailable", str(req.get("op_id", "")))
 	return remote
 
 
 func fetch_ranking(limit: int = 50, offset: int = 0) -> Array:
-	if is_remote():
-		return SupabaseClient.fetch_ranking(limit, offset)
 	var end := mini(_ranking.size(), offset + limit)
 	if offset >= _ranking.size():
 		return []
@@ -267,12 +332,27 @@ func fetch_ranking(limit: int = 50, offset: int = 0) -> Array:
 
 
 func fetch_my_rank() -> Dictionary:
-	if is_remote():
-		return SupabaseClient.fetch_my_rank()
 	var pid := GameState.player_id if GameState.player_id != "" else "local_player"
 	for i in range(_ranking.size()):
 		if str(_ranking[i].get("player_id", "")) == pid:
 			return {"rank": i + 1, "score": int(_ranking[i].get("score", 0))}
+	return {"rank": 0, "score": 0}
+
+
+func fetch_ranking_remote(limit: int = 50, offset: int = 0) -> Array:
+	var remote = await _transport_call("server_fetch_ranking", {
+		"p_limit": limit, "p_offset": offset})
+	if typeof(remote) == TYPE_ARRAY:
+		return remote
+	if typeof(remote) == TYPE_DICTIONARY and typeof(remote.get("rows")) == TYPE_ARRAY:
+		return remote["rows"]
+	return []
+
+
+func fetch_my_rank_remote() -> Dictionary:
+	var remote = await _transport_call("server_my_rank", {})
+	if typeof(remote) == TYPE_DICTIONARY:
+		return remote
 	return {"rank": 0, "score": 0}
 
 
@@ -340,21 +420,25 @@ func end_visit(visit_id: String) -> Dictionary:
 
 
 func start_visit_remote(host_id: String, op_id: String) -> Dictionary:
-	var remote = await SupabaseClient.start_visit_rpc(op_id, host_id)
+	var remote = await _transport_call("server_start_visit", {
+		"p_op_id": op_id, "p_host_id": host_id})
 	if typeof(remote) != TYPE_DICTIONARY:
 		return _reject("visit", "remote_unavailable", op_id)
 	return remote
 
 
-func end_visit_remote(visit_id: String) -> Dictionary:
-	var remote = await SupabaseClient.end_visit_rpc(visit_id)
+func end_visit_remote(visit_id: String, op_id: String = "") -> Dictionary:
+	var oid := op_id if op_id != "" else "visit_end_%s_%d" % [visit_id, Time.get_ticks_usec()]
+	var remote = await _transport_call("server_end_visit", {
+		"p_op_id": oid, "p_visit_id": visit_id})
 	if typeof(remote) != TYPE_DICTIONARY:
 		return _reject("visit", "remote_unavailable", visit_id)
 	return remote
 
 
 func help_friend_remote(host_id: String, action_type: String, op_id: String) -> Dictionary:
-	var remote = await SupabaseClient.record_help_rpc(op_id, host_id, action_type)
+	var remote = await _transport_call("server_record_help", {
+		"p_op_id": op_id, "p_host_id": host_id, "p_action_type": action_type})
 	if typeof(remote) != TYPE_DICTIONARY:
 		return _reject("help", "remote_unavailable", op_id)
 	return remote
@@ -419,6 +503,8 @@ func reset_for_tests() -> void:
 	_scores.clear()
 	_active_visits.clear()
 	_help_last.clear()
+	_fake_transport = null
+	_session_started_msec = Time.get_ticks_msec()
 
 
 func _op_key(op_id: String) -> String:

@@ -13,8 +13,12 @@ func _ready() -> void:
 	add_child(refresh_timer)
 
 func refresh() -> void:
-	ranking = ServerValidation.fetch_ranking(50, 0)
-	my_rank = ServerValidation.fetch_my_rank()
+	if ServerValidation.is_remote():
+		ranking = await ServerValidation.fetch_ranking_remote(50, 0)
+		my_rank = await ServerValidation.fetch_my_rank_remote()
+	else:
+		ranking = ServerValidation.fetch_ranking(50, 0)
+		my_rank = ServerValidation.fetch_my_rank()
 
 func get_top(n: int) -> Array:
 	return ranking.slice(0, n)
@@ -31,5 +35,5 @@ func submit_score(score: int, elapsed_seconds: float = 0.0) -> Dictionary:
 		res = await ServerValidation.submit_score_remote(req)
 	else:
 		res = ServerValidation.submit_score(req)
-	refresh()
+	await refresh()
 	return res

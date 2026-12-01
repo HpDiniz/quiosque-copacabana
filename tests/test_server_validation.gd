@@ -283,3 +283,204 @@ func test_station_completion_goes_through_validation() -> void:
 	assert_eq(int(GameState.inventory.get("agua_coco", 0)), 1, "estacao entrega via validacao")
 	st._process(1.0)
 	assert_eq(int(GameState.inventory.get("agua_coco", 0)), 1, "sem duplicar")
+
+
+# --- REMOTE paths with an injected transport -----------------------------
+
+class FakeTransport extends RefCounted:
+	var calls: Array = []
+	var responses: Dictionary = {}
+
+	func call_rpc(function_name: String, payload: Dictionary) -> Variant:
+		calls.append({"name": function_name, "payload": payload})
+		return responses.get(function_name, {"ok": false, "reason": "no_response"})
+
+	func names() -> Array:
+		return calls.map(func(c): return c["name"])
+
+
+func test_remote_sale_reconciles_absolute_state_and_replay() -> void:
+	var fake := FakeTransport.new()
+	fake.responses["server_submit_sale"] = {
+		"ok": true, "duplicate": false, "coins": 150, "xp": 22, "authoritative": true}
+	ServerValidation.set_fake_transport(fake)
+	GameState.coins = 100
+	GameState.xp = 0
+	GameState.inventory = {"agua_coco": 1}
+	var res: Dictionary = await ServerValidation.submit_sale_remote(_sale())
+	assert_true(res.get("ok", false))
+	assert_eq(GameState.coins, 150, "saldo absoluto reconciliado")
+	assert_eq(GameState.xp, 22, "xp absoluto reconciliado")
+	assert_eq(int(GameState.inventory.get("agua_coco", 0)), 0, "estoque debitado")
+	assert_eq(fake.names(), ["server_submit_sale"])
+
+	fake.responses["server_submit_sale"] = {
+		"ok": true, "duplicate": true, "coins": 150, "xp": 22, "authoritative": true}
+	GameState.inventory = {"agua_coco": 1}
+	var replay: Dictionary = await ServerValidation.submit_sale_remote(_sale())
+	assert_true(bool(replay.get("duplicate", false)))
+	assert_eq(int(GameState.inventory.get("agua_coco", 0)), 1, "replay nao debita de novo")
+
+
+func test_remote_production_start_then_claim_order() -> void:
+	var fake := FakeTransport.new()
+	fake.responses["server_start_production"] = {"ok": true, "station_level": 1, "authoritative": true}
+	fake.responses["server_claim_production"] = {"ok": true, "duplicate": false, "authoritative": true}
+	ServerValidation.set_fake_transport(fake)
+	GameState.inventory = {}
+	GameState.unlocked_products = ["agua_coco"]
+	GameState.stations = {"balcao": {"level": 1, "queue": []}}
+	var st = preload("res://scripts/production/Station.gd").new()
+	autofree(st)
+	st.station_id = "balcao"
+	st.level = 1
+	assert_true(st.enqueue("agua_coco"))
+	st._process(0.01)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(fake.names(), ["server_start_production"], "inicia no servidor antes")
+	var total := ServerRulesScript.production_time("agua_coco", 1, [])
+	st._process(total + 0.01)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(fake.names(), ["server_start_production", "server_claim_production"], "claim apos start")
+	assert_eq(int(GameState.inventory.get("agua_coco", 0)), 1, "entrega somente apos claim ok")
+
+
+func test_remote_production_failure_gives_no_reward() -> void:
+	var fake := FakeTransport.new()
+	fake.responses["server_start_production"] = {"ok": false, "reason": "station_locked"}
+	ServerValidation.set_fake_transport(fake)
+	GameState.inventory = {}
+	GameState.unlocked_products = ["agua_coco"]
+	var st = preload("res://scripts/production/Station.gd").new()
+	autofree(st)
+	st.station_id = "balcao"
+	st.level = 1
+	var emitted: Array = []
+	st.produced.connect(func(pid): emitted.append(pid))
+	st.enqueue("agua_coco")
+	st._process(0.01)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(fake.names(), ["server_start_production"], "sem claim apos falha de start")
+	assert_eq(int(GameState.inventory.get("agua_coco", 0)), 0, "sem recompensa")
+	assert_true(emitted.is_empty(), "nao emite produzido")
+	assert_eq(st.current, "", "estacao libera o slot sem recompensa")
+
+
+func test_remote_upgrade_reconciles_coins_and_level() -> void:
+	var fake := FakeTransport.new()
+	fake.responses["server_upgrade_station"] = {
+		"ok": true, "duplicate": false, "level": 3, "coins": 42, "authoritative": true}
+	ServerValidation.set_fake_transport(fake)
+	GameState.coins = 100
+	GameState.stations = {"balcao": {"level": 1, "queue": []}}
+	GameState.unlocked_stations = ["balcao"]
+	var res: Dictionary = await ServerValidation.upgrade_station_remote({
+		"op_id": "up-remote", "station_id": "balcao", "claimed_cost": 100})
+	assert_true(res.get("ok", false))
+	assert_eq(GameState.coins, 42, "saldo absoluto do servidor")
+	assert_eq(GameState.station_level("balcao"), 3, "nivel autoritativo aplicado")
+
+
+func test_remote_social_only_updates_on_success() -> void:
+	var fake := FakeTransport.new()
+	fake.responses["server_start_visit"] = {"ok": true, "visit_id": "v9", "authoritative": true}
+	fake.responses["server_record_help"] = {"ok": true, "allowed": true, "authoritative": true}
+	fake.responses["server_end_visit"] = {"ok": true, "authoritative": true}
+	ServerValidation.set_fake_transport(fake)
+	GameState.player_id = "player-1"
+	SocialManager.active_visit_id = ""
+	SocialManager.active_host_id = ""
+	var vid = await SocialManager.start_visit("host-9")
+	assert_eq(vid, "v9")
+	assert_eq(SocialManager.active_visit_id, "v9", "visita so ativa apos sucesso")
+	var help = await SocialManager.help_friend("host-9", "prep")
+	assert_true(help.get("allowed", false))
+	await SocialManager.end_visit("v9")
+	assert_eq(SocialManager.active_visit_id, "", "visita encerrada no servidor")
+
+	fake.responses["server_start_visit"] = {"ok": false, "reason": "self_visit"}
+	SocialManager.active_visit_id = ""
+	var failed = await SocialManager.start_visit("host-9")
+	assert_eq(failed, "", "falha remota nao ativa visita")
+	assert_eq(SocialManager.active_visit_id, "", "estado permanece vazio")
+
+
+func test_remote_ranking_reads_rpc_not_stub() -> void:
+	var fake := FakeTransport.new()
+	fake.responses["server_fetch_ranking"] = [
+		{"user_id": "u2", "score": 90, "rank": 1},
+		{"user_id": "u1", "score": 50, "rank": 2},
+	]
+	fake.responses["server_my_rank"] = {"rank": 2, "score": 50}
+	ServerValidation.set_fake_transport(fake)
+	await RankingManager.refresh()
+	assert_eq(RankingManager.ranking.size(), 2, "ranking remoto lido")
+	assert_eq(RankingManager.my_rank.get("rank"), 2)
+	var social_top = await SocialManager.fetch_ranking(5, 0)
+	assert_eq(social_top.size(), 2, "SocialManager tambem usa o RPC")
+	assert_true(fake.names().has("server_fetch_ranking"))
+
+
+func test_huge_client_elapsed_does_not_raise_score_ceiling() -> void:
+	ServerValidation.reset_for_tests()
+	GameState.level = 1
+	var res := ServerValidation.submit_score({
+		"op_id": "score-huge", "score": 9999, "elapsed_seconds": 999999999.0})
+	assert_false(res.get("ok", true), "tempo do cliente ignorado")
+	assert_eq(res.get("reason"), "score_above_ceiling")
+	assert_lt(ServerValidation.server_elapsed_seconds(), 60.0, "relogio do servidor local")
+
+
+func test_sql_has_remote_guards_and_server_time() -> void:
+	var sql := FileAccess.get_file_as_string("res://supabase_migration_v3.sql")
+	assert_true(sql.contains("product_level_too_low"), "guarda de nivel do produto")
+	assert_true(sql.contains("station_level_too_low"), "guarda de nivel da estacao")
+	assert_true(sql.contains("v_op.result->>'station_level'"), "claim usa nivel do start")
+	assert_true(sql.contains("server_player_state"), "tempo derivado no servidor")
+	assert_true(sql.contains("server_fetch_ranking"), "ranking remoto implementado")
+	assert_true(sql.contains("server_my_rank"), "posicao remota implementada")
+	assert_false(sql.contains("coalesce(p_play_seconds"), "nao confia no tempo do cliente")
+	var client := FileAccess.get_file_as_string("res://scripts/autoload/SupabaseClient.gd")
+	assert_true(client.contains('call_rpc("server_fetch_ranking"'), "cliente busca ranking real")
+	assert_true(client.contains('call_rpc("server_my_rank"'), "cliente busca posicao real")
+
+
+func test_remote_claim_failure_gives_no_reward() -> void:
+	var fake := FakeTransport.new()
+	fake.responses["server_start_production"] = {"ok": true, "station_level": 1, "authoritative": true}
+	fake.responses["server_claim_production"] = {"ok": false, "reason": "too_fast"}
+	ServerValidation.set_fake_transport(fake)
+	GameState.inventory = {}
+	GameState.unlocked_products = ["agua_coco"]
+	var st = preload("res://scripts/production/Station.gd").new()
+	autofree(st)
+	st.station_id = "balcao"
+	st.level = 1
+	var emitted: Array = []
+	st.produced.connect(func(pid): emitted.append(pid))
+	st.enqueue("agua_coco")
+	st._process(0.01)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var total := ServerRulesScript.production_time("agua_coco", 1, [])
+	st._process(total + 0.01)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(fake.names(), ["server_start_production", "server_claim_production"])
+	assert_eq(int(GameState.inventory.get("agua_coco", 0)), 0, "claim recusado nao entrega")
+	assert_true(emitted.is_empty(), "claim recusado nao emite produzido")
+	assert_eq(st.current, "", "slot liberado sem recompensa")
+
+
+func test_social_mutations_require_op_id_in_sql_and_client() -> void:
+	var sql := FileAccess.get_file_as_string("res://supabase_migration_v3.sql")
+	var client := FileAccess.get_file_as_string("res://scripts/autoload/SupabaseClient.gd")
+	assert_true(sql.contains("server_end_visit(p_op_id text, p_visit_id uuid)"), "end_visit exige op_id")
+	assert_eq(sql.count("server_log_rejection('visit', 'missing_op_id'"), 2,
+		"start e end de visita exigem op_id")
+	assert_true(client.contains('"p_op_id": op_id, "p_visit_id": visit_id'), "cliente envia op_id")
+	for fn in ["server_start_visit", "server_end_visit", "server_record_help"]:
+		assert_true(client.contains('call_rpc("%s"' % fn), "mutacao social %s via RPC" % fn)

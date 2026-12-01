@@ -26,15 +26,22 @@ editor/debug builds and the operation is rejected with
 - **Sale**: price = `floor(server sell_price * customer multiplier)`; the
   multiplier must be one of `1.0`/`1.2`; XP comes from the server catalog; the
   product must be unlocked and in stock.
-- **Production**: duration = `base_time / (1 + 0.2*(level-1))`, with the
-  `velocidade` upgrade dividing by `1.2`; the claimed station level must match
-  the server save; a claim before the expected time is rejected.
-- **Upgrade**: cost = `max(base_cost, 100) * current_level`; the claimed cost and
-  the balance are checked server-side.
+- **Production**: the client first calls `server_start_production`; the server
+  records the station level and start timestamp, then `server_claim_production`
+  uses that recorded level, not the current one. Duration =
+  `base_time / (1 + 0.2*(level-1))`, with `velocidade` dividing by `1.2`.
+  The product must be unlocked and at the right level; a claim before the
+  expected time is rejected. Nothing is produced locally until the claim is ok.
+- **Upgrade**: cost = `max(base_cost, 100) * current_level`; the claimed cost,
+  the station unlock level and the balance are checked server-side. The client
+  applies the returned absolute `coins` and `level`, never adds a delta twice.
 - **Ranking**: score must be non-negative and below
-  `level*120 + play_seconds*2`.
+  `level*120 + server_elapsed*2`. Play time comes from
+  `server_player_state.started_at`, never from a client value, and is capped at
+  7 days. Ranking reads use `server_fetch_ranking` / `server_my_rank`.
 - **Visits/help**: no self visit/help, one active visit per player, 60 s help
-  cooldown, allowed actions only.
+  cooldown, allowed actions only, required `op_id`. `SocialManager` awaits the
+  remote RPC and updates its active state only on success.
 - **Idempotency**: every mutation carries a client `op_id`; `server_operations`
   stores the first result and replays return it without another reward.
 - **Rejection log**: `kind`, `reason`, short `op_hash`, timestamp only. No
@@ -55,8 +62,10 @@ policy.
 
 ## Verification status
 
-- Local rules and client/server function-name alignment: covered by
-  `tests/test_server_validation.gd` and the full GUT suite.
+- Local rules, remote order start→claim, remote rejection without reward,
+  social success/failure, upgrade reconciliation, ranking RPC reads, server
+  time and static SQL guards: covered by `tests/test_server_validation.gd` and
+  the full GUT suite.
 - Real Supabase project: **not applied or validated in this environment** —
   there are no credentials and no project URL. Do not claim otherwise until a
   clean project runs the migration and the integration tests.

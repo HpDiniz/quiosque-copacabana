@@ -148,8 +148,8 @@ func start_visit_rpc(op_id: String, host_id: String) -> Variant:
 		"p_host_id": host_id,
 	})
 
-func end_visit_rpc(visit_id: String) -> Variant:
-	return await call_rpc("server_end_visit", {"p_visit_id": visit_id})
+func end_visit_rpc(op_id: String, visit_id: String) -> Variant:
+	return await call_rpc("server_end_visit", {"p_op_id": op_id, "p_visit_id": visit_id})
 
 
 # Social stubs (remote not implemented; local mode returns empty)
@@ -186,8 +186,16 @@ func fetch_visited_kiosk(_host_id: String) -> Dictionary:
 func help_friend(_host_id: String, _action_type: String) -> Dictionary:
 	return {"allowed": true, "cooldown_remaining_sec": 0, "effect": {}}
 
-func fetch_ranking(_limit: int, _offset: int) -> Array:
+func fetch_ranking(limit: int, offset: int) -> Array:
+	var res = await call_rpc("server_fetch_ranking", {"p_limit": limit, "p_offset": offset})
+	if typeof(res) == TYPE_ARRAY:
+		return res
+	if typeof(res) == TYPE_DICTIONARY and typeof(res.get("rows")) == TYPE_ARRAY:
+		return res["rows"]
 	return []
 
 func fetch_my_rank() -> Dictionary:
+	var res = await call_rpc("server_my_rank", {})
+	if typeof(res) == TYPE_DICTIONARY:
+		return res
 	return {"rank": 0, "score": 0}
