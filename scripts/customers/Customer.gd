@@ -40,6 +40,7 @@ func greet() -> void:
 	AudioManager.play_customer_greeting()
 
 func _ready() -> void:
+	add_to_group("customers")
 	body_sprite = $Body
 	accessory_sprite = $Accessory
 	anim_player = $AnimationPlayer

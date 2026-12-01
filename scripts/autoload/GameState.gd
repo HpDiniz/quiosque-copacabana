@@ -4,8 +4,11 @@ signal state_changed
 signal coins_changed(value: int)
 signal xp_changed(value: int)
 signal level_changed(value: int)
+signal avatar_changed(variant_id: String, expression_id: String)
 
 const SAVE_PATH := "user://save.json"
+const AVATAR_VARIANTS := ["local", "tourist"]
+const AVATAR_STATES := ["neutral", "happy", "thinking"]
 
 var player_id: String = ""
 var display_name: String = "Jogador"
@@ -24,10 +27,17 @@ var unlocked_stations: Array = ["balcao"]
 var purchased_upgrades: Array = []
 var equipped_assets: Dictionary = {}
 var expansion_bought: bool = false
+var avatar_variant: String = "local"
+var avatar_state: String = "neutral"
 var theme_color_node: Node = null
 var last_save_ts: int = 0
+var _avatar_timer: Timer
 
 func _ready() -> void:
+	_avatar_timer = Timer.new()
+	_avatar_timer.one_shot = true
+	_avatar_timer.timeout.connect(_on_avatar_timeout)
+	add_child(_avatar_timer)
 	load_local()
 
 func add_coins(n: int) -> void:
@@ -85,6 +95,41 @@ func _unlock_for_level(l: int) -> void:
 
 func _mark_dirty() -> void:
 	SaveManager.schedule_save()
+
+
+# --- player avatar -------------------------------------------------------
+
+func set_avatar_variant(new_variant: String) -> bool:
+	if not AVATAR_VARIANTS.has(new_variant):
+		return false
+	if avatar_variant == new_variant:
+		return true
+	avatar_variant = new_variant
+	avatar_changed.emit(avatar_variant, avatar_state)
+	_mark_dirty()
+	return true
+
+
+func set_avatar_state(new_state: String) -> bool:
+	if not AVATAR_STATES.has(new_state):
+		return false
+	if avatar_state == new_state:
+		return true
+	avatar_state = new_state
+	avatar_changed.emit(avatar_variant, avatar_state)
+	_mark_dirty()
+	return true
+
+
+func celebrate_avatar(duration: float = 1.5) -> void:
+	set_avatar_state("happy")
+	if _avatar_timer:
+		_avatar_timer.start(duration)
+
+
+func _on_avatar_timeout() -> void:
+	if avatar_state == "happy":
+		set_avatar_state("thinking" if not get_tree().get_nodes_in_group("customers").is_empty() else "neutral")
 
 
 # --- asset manager domain (single source of truth) ----------------------
@@ -199,6 +244,8 @@ func get_state_dict() -> Dictionary:
 		"purchased_upgrades": purchased_upgrades,
 		"equipped_assets": equipped_assets,
 		"expansion_bought": expansion_bought,
+		"avatar_variant": avatar_variant,
+		"avatar_state": avatar_state,
 		"last_save_ts": Time.get_unix_time_from_system(),
 	}
 
@@ -216,8 +263,15 @@ func apply_state(d: Dictionary) -> void:
 	purchased_upgrades = d.get("purchased_upgrades", purchased_upgrades)
 	equipped_assets = d.get("equipped_assets", equipped_assets)
 	expansion_bought = d.get("expansion_bought", expansion_bought)
+	avatar_variant = d.get("avatar_variant", avatar_variant)
+	avatar_state = d.get("avatar_state", avatar_state)
+	if not AVATAR_VARIANTS.has(avatar_variant):
+		avatar_variant = "local"
+	if not AVATAR_STATES.has(avatar_state):
+		avatar_state = "neutral"
 	last_save_ts = d.get("last_save_ts", last_save_ts)
 	state_changed.emit()
+	avatar_changed.emit(avatar_variant, avatar_state)
 
 func load_local() -> void:
 	if not FileAccess.file_exists(SAVE_PATH): 

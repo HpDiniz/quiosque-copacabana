@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/summer_essentials_32x32.png" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Theme" path="res://resources/theme/Theme.tres" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/Background.tscn" id="5"]
 [ext_resource type="Script" path="res://scripts/visual/CameraController.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/player/PlayerAvatar.tscn" id="7"]
 
 
 [node name="Main" type="Node2D"]
@@ -57,8 +58,10 @@ offset_right = 1056.0
 offset_bottom = 124.0
 theme = ExtResource("4")
 
-[node name="Coins" type="HBoxContainer" parent="UI/HUD"]
+[node name="Avatar" parent="UI/HUD" instance=ExtResource("7")]
+display_size = 32
 
+[node name="Coins" type="HBoxContainer" parent="UI/HUD"]
 [node name="CoinPanel" type="PanelContainer" parent="UI/HUD/Coins"]
 theme_type_variation = "HUD"
 

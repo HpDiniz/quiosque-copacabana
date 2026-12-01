@@ -1,0 +1,6 @@
+Player avatar pixel art — original work generated for Quiosque Copacabana.
+
+- Source: tools/generate_avatar.py (deterministic 32x32 frames).
+- Palette: project beach palette (#F4D35E, #4ECDC4, #FF6B35, #8B5A2B, warm skin).
+- License: CC0 1.0 (public domain), same terms as the project's free assets.
+- No external paid or restricted material was used.
