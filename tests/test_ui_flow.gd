@@ -53,6 +53,9 @@ func test_shop_gets_kiosk_and_area_refs() -> void:
 	assert_not_null(shop.area_ref, "Shop precisa da area de expansao")
 
 func test_station_controls_enqueue_product() -> void:
+	var added := not GameState.unlocked_stations.has("cozinha1")
+	if added:
+		GameState.unlocked_stations.append("cozinha1")
 	var main = await _spawn_main()
 	var st = main.stations_nodes[0]
 	var found: Button = null
@@ -64,6 +67,8 @@ func test_station_controls_enqueue_product() -> void:
 	var logic = st.get_node_or_null("StationLogic")
 	assert_not_null(logic, "estacao precisa da logica de producao")
 	assert_eq(logic.queue.size(), 1, "Produzir deve enfileirar um produto")
+	if added:
+		GameState.unlocked_stations.erase("cozinha1")
 
 func test_product_icons_have_atlas() -> void:
 	for id in ["agua_coco", "acai", "pastel", "mate", "suco"]:
