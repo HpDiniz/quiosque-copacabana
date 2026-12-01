@@ -15,6 +15,7 @@ func _process(delta: float) -> void:
 	if current == "" and queue.size() > 0:
 		current = queue.pop_front()
 		timer = Economy.production_time(current, level)
+		AudioManager.play_sfx("prep_chop", AudioManager.BUS_SFX, -3.0, 0.08)
 		_show_product(current)
 		var vapor = get_node_or_null("Vapor")
 		if vapor: vapor.emitting = true
@@ -37,7 +38,6 @@ func _process(delta: float) -> void:
 
 func enqueue(product_id: String) -> bool:
 	queue.append(product_id)
-	AudioManager.play_sfx("prep_chop", AudioManager.BUS_SFX, -3.0, 0.08)
 	return true
 
 func _show_product(product_id: String) -> void:

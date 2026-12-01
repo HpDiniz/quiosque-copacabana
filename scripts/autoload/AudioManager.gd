@@ -19,7 +19,8 @@ const DEFAULT_VOLUMES := {
 	"UI": 0.631,
 }
 
-const MUSIC_GAMEPLAY := "res://assets/audio/music/gameplay/mus_gameplay_shop_theme_loop.ogg"
+const MUSIC_GAMEPLAY := "res://assets/audio/music/gameplay/springyspringo_-_bossa_hd.mp3"
+const MUSIC_SHOP_THEME := "res://assets/audio/music/gameplay/mus_gameplay_shop_theme_loop.ogg"
 const AMBIENT_BEACH := "res://assets/audio/sfx/ambient/beach/amb_beach_wind_loop.mp3"
 const AMBIENT_KITCHEN := "res://assets/audio/sfx/ambient/kitchen/amb_kitchen_fry_sizzle_loop.mp3"
 
@@ -226,7 +227,7 @@ func play_serve() -> void:
 	play_sfx("serve_place", BUS_SFX, -2.0, 0.05)
 
 func play_customer_greeting() -> void:
-	play_sfx("ui_confirm", BUS_SFX, -10.0, 0.12)
+	play_sfx("customer_happy", BUS_SFX, -10.0, 0.12)
 
 func play_customer_happy() -> void:
 	play_sfx("customer_happy", BUS_SFX, -4.0, 0.05)
@@ -336,3 +337,32 @@ func stop_all_sfx() -> void:
 	for p in _active:
 		p.stop()
 	_active.clear()
+
+
+func shutdown() -> void:
+	if _duck_tween and _duck_tween.is_valid():
+		_duck_tween.kill()
+	_duck_tween = null
+	for p in _active:
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	_active.clear()
+	for p in _pool:
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	for p in [_music_a, _music_b]:
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	for p in _ambient_players:
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	_stream_cache.clear()
+	current_music_path = ""
+
+
+func _exit_tree() -> void:
+	shutdown()

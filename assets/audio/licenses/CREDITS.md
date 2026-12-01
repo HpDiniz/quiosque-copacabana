@@ -30,11 +30,13 @@ Páginas de origem salvas em `assets/audio/licenses/freesound_<id>_page.html` (c
 
 ## Música (CC0)
 
-| Faixa | Autor | Licença | Fonte | Arquivo |
-|---|---|---|---|---|
-| Shop Theme ("Buy Something!") | CleytonKauffman | CC0 | https://opengameart.org/content/shop-theme | `mus_gameplay_shop_theme_loop.ogg` |
+| Faixa | Autor | Licença | Fonte | Arquivo | Uso |
+|---|---|---|---|---|---|
+| Bossa Shop Theme HD | SpringySpringo | CC0 1.0 (página também oferece CC-BY 3.0; usamos CC0) | https://opengameart.org/content/bossa-shop-theme-in-low-fi-and-hd | `springyspringo_-_bossa_hd.mp3` | **trilha principal** |
+| Shop Theme ("Buy Something!") | CleytonKauffman | CC0 | https://opengameart.org/content/shop-theme | `mus_gameplay_shop_theme_loop.ogg` | alternativa |
 
-Página de origem salva em `assets/audio/licenses/opengameart_shop-theme_page.html`.
+Página de origem da Shop Theme salva em `assets/audio/licenses/opengameart_shop-theme_page.html`.
+Página de origem da Bossa Shop Theme HD salva em `springy_bossa_shop_theme_hd_page.html` (e `.txt`).
 
 ## Aprovados que não entraram neste PR (substituição registrada)
 

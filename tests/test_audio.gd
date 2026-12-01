@@ -2,6 +2,9 @@ extends GutTest
 
 const StationScript = preload("res://scripts/production/Station.gd")
 
+func after_each() -> void:
+	AudioManager.shutdown()
+
 func test_all_buses_exist_and_route_to_master() -> void:
 	for bus_name in ["Master", "Music", "Ambient", "SFX", "UI"]:
 		assert_ne(AudioServer.get_bus_index(bus_name), -1, "bus %s" % bus_name)
@@ -66,7 +69,8 @@ func test_station_enqueue_and_production_play_sounds() -> void:
 	st.station_id = "balcao"
 	st.level = 1
 	st.enqueue("agua_coco")
-	assert_true(AudioManager.played_history.has("prep_chop"), "enfileirar toca preparo")
+	st._process(0.01)
+	assert_true(AudioManager.played_history.has("prep_chop"), "inicio do preparo toca corte")
 	var total := Economy.production_time("agua_coco", 1)
 	for i in range(20):
 		st._process(total / 20.0 + 0.01)

@@ -3,6 +3,17 @@ extends GutTest
 const DIALOGS := ["Shop", "Profile", "FriendsUI", "RankingUI", "VisitKioskUI"]
 const ProductIcons = preload("res://scripts/ui/ProductIcons.gd")
 
+func after_each() -> void:
+	AudioManager.shutdown()
+
+func after_all() -> void:
+	AudioManager.shutdown()
+	for child in AudioManager.get_children():
+		if child is AudioStreamPlayer:
+			child.free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
 func _spawn_main() -> Node:
 	var inst = load("res://scenes/Main.tscn").instantiate()
 	add_child_autofree(inst)
