@@ -17,6 +17,30 @@ var _current_op_id: String = ""
 var _remote_starting: bool = false
 var _remote_started: bool = false
 var _remote_claiming: bool = false
+var _resumed: bool = false
+
+func _ready() -> void:
+	if station_id == "" or not is_inside_tree():
+		return
+	var info: Dictionary = ProductionSync.resume(station_id)
+	level = GameState.station_level(station_id)
+	if not bool(info.get("has_current", false)):
+		if not queue.is_empty():
+			return
+		queue = info.get("queue", [])
+		return
+	# A production was interrupted; restore it and let the normal loop finish it.
+	current = str(info.get("product_id", ""))
+	level = int(info.get("level", level))
+	_current_op_id = str(info.get("op_id", ""))
+	_elapsed = float(info.get("elapsed", 0.0))
+	_resumed = true
+	_remote_started = ServerValidation.is_remote()
+	timer = maxf(float(info.get("needed", 0.0)) - _elapsed, 0.0)
+	if timer <= 0.0:
+		timer = 0.01
+	_show_product(current)
+
 
 func _process(delta: float) -> void:
 	if current == "" and queue.size() > 0:
@@ -56,6 +80,8 @@ func _begin_next() -> void:
 	if vapor: vapor.emitting = true
 	var progress = get_node_or_null("Progress")
 	if progress: progress.value = 0
+	ProductionSync.begin(station_id, level, current, _current_op_id)
+	ProductionSync.save_queue(station_id, queue, level)
 	if ServerValidation.is_remote():
 		_remote_starting = true
 		_remote_started = false
@@ -112,12 +138,17 @@ func _finish_visual(accepted: bool) -> void:
 
 
 func _clear_current() -> void:
+	if station_id != "":
+		ProductionSync.clear_current(station_id, queue, level)
 	current = ""
 	_elapsed = 0.0
 	_current_op_id = ""
+	_resumed = false
 
 func enqueue(product_id: String) -> bool:
 	queue.append(product_id)
+	if station_id != "":
+		ProductionSync.save_queue(station_id, queue, level)
 	return true
 
 func _show_product(product_id: String) -> void:

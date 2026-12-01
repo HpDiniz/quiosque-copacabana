@@ -10,6 +10,14 @@ func _ready() -> void:
 	_timer.timeout.connect(_do_save)
 	add_child(_timer)
 
+func _notification(what: int) -> void:
+	# Flush the queue/current operation when the app goes to background or closes.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST \
+			or what == NOTIFICATION_WM_GO_BACK_REQUEST \
+			or what == NOTIFICATION_APPLICATION_PAUSED:
+		force_save()
+
+
 func schedule_save() -> void:
 	_dirty = true
 	_timer.start()
@@ -30,10 +38,12 @@ func force_save() -> void:
 	_do_save()
 
 func load_from_server_then_local() -> void:
-	# reconciliation: last save wins
+	# Reconnect: reconcile pending offline production first, then apply the
+	# authoritative server save. The local file is only used when no remote
+	# state is available (the server state always wins).
+	await ProductionSync.reconcile_after_reconnect()
 	var remote = await SupabaseClient.fetch_state()
 	if typeof(remote) == TYPE_DICTIONARY and remote.has("last_save_ts"):
-		if int(remote.get("last_save_ts",0)) > GameState.last_save_ts:
-			GameState.apply_state(remote)
-			return
+		GameState.apply_state(remote)
+		return
 	GameState.load_local()

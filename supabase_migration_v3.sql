@@ -787,3 +787,119 @@ as $$
 $$;
 
 grant execute on function public.server_my_rank() to authenticated;
+
+
+-- ------------------------------------------------ offline reconciliation ---
+
+create or replace function public.server_op_id_valid(p_op_id text)
+returns boolean
+language sql
+immutable
+as $$
+  select p_op_id is not null
+    and length(p_op_id) between 8 and 128
+    and p_op_id ~ '^[A-Za-z0-9_-]+$';
+$$;
+
+-- Claim a bounded batch of production operations that were started online and
+-- finished while the app was closed. The server derives elapsed time from its
+-- own start timestamps, so a device clock change cannot inflate the reward.
+create or replace function public.server_claim_offline(p_ops jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_item jsonb;
+  v_op_id text;
+  v_op public.server_operations%rowtype;
+  v_res jsonb;
+  v_applied jsonb := '[]'::jsonb;
+  v_replayed jsonb := '[]'::jsonb;
+  v_rejected jsonb := '[]'::jsonb;
+  v_granted int := 0;
+  v_state jsonb;
+  v_elapsed numeric;
+  v_capped int := 0;
+begin
+  if v_uid is null then
+    return jsonb_build_object('ok', false, 'reason', 'unauthenticated');
+  end if;
+  if jsonb_typeof(p_ops) <> 'array' then
+    perform public.server_log_rejection('production', 'bad_offline_batch', '');
+    return jsonb_build_object('ok', false, 'reason', 'bad_offline_batch');
+  end if;
+  if jsonb_array_length(p_ops) > 8 then
+    perform public.server_log_rejection('production', 'offline_batch_too_large', '');
+    return jsonb_build_object('ok', false, 'reason', 'offline_batch_too_large');
+  end if;
+
+  for v_item in select * from jsonb_array_elements(p_ops)
+  loop
+    v_op_id := coalesce(v_item->>'op_id', '');
+    if not public.server_op_id_valid(v_op_id) then
+      perform public.server_log_rejection('production', 'invalid_op_id', '');
+      v_rejected := v_rejected || jsonb_build_array(jsonb_build_object(
+        'op_id', left(v_op_id, 8), 'reason', 'invalid_op_id'));
+      continue;
+    end if;
+
+    select * into v_op from public.server_operations
+    where op_id = v_op_id and user_id = v_uid and kind = 'production';
+    if not found then
+      perform public.server_log_rejection('production', 'offline_unknown_op', v_op_id);
+      v_rejected := v_rejected || jsonb_build_array(jsonb_build_object(
+        'op_id', left(v_op_id, 8), 'reason', 'offline_unknown_op'));
+      continue;
+    end if;
+
+    v_elapsed := extract(epoch from (clock_timestamp() - v_op.started_at));
+    if v_elapsed > 172800 then
+      perform public.server_log_rejection('production', 'offline_expired', v_op_id);
+      v_rejected := v_rejected || jsonb_build_array(jsonb_build_object(
+        'op_id', left(v_op_id, 8), 'reason', 'offline_expired'));
+      continue;
+    end if;
+    if v_elapsed > 7200 and not coalesce((v_op.result->>'claimed')::boolean, false) then
+      v_capped := v_capped + 1;
+    end if;
+
+    v_res := public.server_claim_production(v_op_id);
+    if coalesce((v_res->>'ok')::boolean, false) then
+      -- A replay must still clear the pending operation, but it is not a new
+      -- reward: only count it in `granted` when the server did not duplicate.
+      v_applied := v_applied || jsonb_build_array(v_op_id);
+      if coalesce((v_res->>'duplicate')::boolean, false) then
+        v_replayed := v_replayed || jsonb_build_array(v_op_id);
+      else
+        v_granted := v_granted + 1;
+      end if;
+    else
+      v_rejected := v_rejected || jsonb_build_array(jsonb_build_object(
+        'op_id', left(v_op_id, 8), 'reason', coalesce(v_res->>'reason', 'rejected')));
+    end if;
+  end loop;
+
+  select state into v_state from public.saves where user_id = v_uid;
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'no_save');
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'applied', v_applied,
+    'replayed', v_replayed,
+    'rejected', v_rejected,
+    'granted', v_granted,
+    'capped', v_capped,
+    'coins', coalesce((v_state->>'coins')::int, 0),
+    'xp', coalesce((v_state->>'xp')::int, 0),
+    'inventory', coalesce(v_state->'inventory', '{}'::jsonb),
+    'authoritative', true
+  );
+end;
+$$;
+
+grant execute on function public.server_claim_offline(jsonb) to authenticated;

@@ -186,6 +186,10 @@ func fetch_visited_kiosk(_host_id: String) -> Dictionary:
 func help_friend(_host_id: String, _action_type: String) -> Dictionary:
 	return {"allowed": true, "cooldown_remaining_sec": 0, "effect": {}}
 
+func claim_offline_rpc(ops: Array) -> Variant:
+	return await call_rpc("server_claim_offline", {"p_ops": ops})
+
+
 func fetch_ranking(limit: int, offset: int) -> Array:
 	var res = await call_rpc("server_fetch_ranking", {"p_limit": limit, "p_offset": offset})
 	if typeof(res) == TYPE_ARRAY:

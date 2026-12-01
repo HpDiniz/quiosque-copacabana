@@ -47,6 +47,15 @@ editor/debug builds and the operation is rejected with
 - **Rejection log**: `kind`, `reason`, short `op_hash`, timestamp only. No
   tokens, names, emails or raw operation ids.
 
+## Offline production
+
+Offline queues and the in-flight operation are persisted in the station save;
+elapsed time uses the monotonic clock while the app is open and the wall clock
+after a restart, capped at 2 h. `server_claim_offline` revalidates each `op_id`
+against server start timestamps and returns absolute state. A release build
+without a configured server grants no offline reward. See
+`docs/OFFLINE_PRODUCTION.md`.
+
 ## Applying the migration
 
 `supabase_migration_v3.sql` assumes migrations v1 (saves) and v2 (social
