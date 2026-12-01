@@ -195,6 +195,7 @@ func _spawn_customer() -> void:
 	c.position = Vector2(200 + randi() % 600, 1200)
 	c.left_angry.connect(func(): _on_customer_left())
 	c.served.connect(func(_pid): _on_customer_served())
+	GameState.set_avatar_state("thinking")
 	add_child(c)
 	customers.append(c)
 
@@ -206,11 +207,13 @@ func _on_level(v):
 	if hud_level_label: hud_level_label.text = "%d" % v
 func _on_customer_left() -> void:
 	lost_customers += 1
+	GameState.set_avatar_state("neutral")
 	if camera_ref:
 		camera_ref.shake(2.0, 0.15)
 
 
 func _on_customer_served() -> void:
+	GameState.celebrate_avatar(1.5)
 	if camera_ref:
 		camera_ref.shake(4.0, 0.18)
 

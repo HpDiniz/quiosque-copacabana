@@ -1,10 +1,21 @@
 extends Control
 
+const AVATAR_SCENE = preload("res://scenes/player/PlayerAvatar.tscn")
+
 func _ready() -> void:
+	var vbox := VBoxContainer.new()
+	add_child(vbox)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
+	vbox.add_child(header)
+	var avatar = AVATAR_SCENE.instantiate()
+	avatar.display_size = 48
+	header.add_child(avatar)
 	var lbl := Label.new()
 	lbl.text = "Perfil do amigo (LOCAL)"
-	add_child(lbl)
+	header.add_child(lbl)
 	var close := Button.new()
 	close.text = "Fechar"
+	close.custom_minimum_size = Vector2(0, 64)
 	close.pressed.connect(queue_free)
-	add_child(close)
+	vbox.add_child(close)
