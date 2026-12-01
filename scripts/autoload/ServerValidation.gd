@@ -496,6 +496,11 @@ func rejections() -> Array:
 	return _rejections.duplicate(true)
 
 
+func local_ops_count() -> int:
+	# Number of operations granted by the labelled local mock (not remote).
+	return _ops.size()
+
+
 func reset_for_tests() -> void:
 	_ops.clear()
 	_rejections.clear()

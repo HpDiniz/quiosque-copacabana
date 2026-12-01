@@ -29,6 +29,7 @@ SaveManager="*res://scripts/autoload/SaveManager.gd"
 SocialManager="*res://scripts/autoload/SocialManager.gd"
 SupabaseClient="*res://scripts/autoload/SupabaseClient.gd"
 ServerValidation="*res://scripts/autoload/ServerValidation.gd"
+ProductionSync="*res://scripts/autoload/ProductionSync.gd"
 
 [debug]
 

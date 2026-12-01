@@ -283,6 +283,15 @@ func reconcile_server_economy(new_coins: int, new_xp: int) -> void:
 	state_changed.emit()
 
 
+func reconcile_inventory_absolute(new_inventory: Dictionary) -> void:
+	# Apply the authoritative inventory after a remote reconciliation.
+	inventory.clear()
+	for k in new_inventory.keys():
+		inventory[str(k)] = int(new_inventory[k])
+	state_changed.emit()
+	_mark_dirty()
+
+
 func reconcile_station_upgrade(station_id: String, new_level: int, new_coins: int) -> void:
 	coins = maxi(new_coins, 0)
 	if not unlocked_stations.has(station_id):
