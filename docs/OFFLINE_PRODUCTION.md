@@ -39,7 +39,9 @@ mesmo, vale o relógio monotônico.
 | Lote de reconexão | no máximo 8 operações por reconexão |
 
 `op_id` é único, validado (`[A-Za-z0-9_-]`, 8–128) e reutilizado no replay para
-que o servidor devolva o mesmo resultado sem creditar duas vezes.
+que o servidor devolva o mesmo resultado sem creditar duas vezes. No lote de
+reconexão, `applied` inclui replays para limpar a pendência, mas `granted` só
+conta recompensas novas (`duplicate = false`); `replayed` lista os replays.
 
 ## Dois caminhos separados
 

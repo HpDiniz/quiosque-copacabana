@@ -278,6 +278,7 @@ func _claim_remote(ops: Array) -> Dictionary:
 			"ok": true,
 			"granted": int(remote.get("granted", (remote.get("applied", []) as Array).size())),
 			"applied": remote.get("applied", []),
+			"replayed": remote.get("replayed", []),
 			"rejected": remote.get("rejected", []),
 			"authoritative": true,
 			"capped": remote.get("capped", 0),

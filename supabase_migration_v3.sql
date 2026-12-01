@@ -817,7 +817,9 @@ declare
   v_op public.server_operations%rowtype;
   v_res jsonb;
   v_applied jsonb := '[]'::jsonb;
+  v_replayed jsonb := '[]'::jsonb;
   v_rejected jsonb := '[]'::jsonb;
+  v_granted int := 0;
   v_state jsonb;
   v_elapsed numeric;
   v_capped int := 0;
@@ -866,7 +868,14 @@ begin
 
     v_res := public.server_claim_production(v_op_id);
     if coalesce((v_res->>'ok')::boolean, false) then
+      -- A replay must still clear the pending operation, but it is not a new
+      -- reward: only count it in `granted` when the server did not duplicate.
       v_applied := v_applied || jsonb_build_array(v_op_id);
+      if coalesce((v_res->>'duplicate')::boolean, false) then
+        v_replayed := v_replayed || jsonb_build_array(v_op_id);
+      else
+        v_granted := v_granted + 1;
+      end if;
     else
       v_rejected := v_rejected || jsonb_build_array(jsonb_build_object(
         'op_id', left(v_op_id, 8), 'reason', coalesce(v_res->>'reason', 'rejected')));
@@ -881,8 +890,9 @@ begin
   return jsonb_build_object(
     'ok', true,
     'applied', v_applied,
+    'replayed', v_replayed,
     'rejected', v_rejected,
-    'granted', jsonb_array_length(v_applied),
+    'granted', v_granted,
     'capped', v_capped,
     'coins', coalesce((v_state->>'coins')::int, 0),
     'xp', coalesce((v_state->>'xp')::int, 0),

@@ -347,3 +347,31 @@ func test_force_save_persists_the_in_flight_operation() -> void:
 	var parsed = JSON.parse_string(f.get_as_text())
 	f.close()
 	assert_eq(parsed["stations"]["balcao"]["current"]["op_id"], op, "operacao no disco")
+
+
+func test_remote_replay_clears_pending_but_is_not_a_new_reward() -> void:
+	var op := _seed_pending("balcao", "agua_coco", 1, 60.0, false)
+	var fake := FakeTransport.new()
+	fake.responses["server_claim_offline"] = {
+		"ok": true, "applied": [op], "replayed": [op], "rejected": [],
+		"granted": 0, "coins": 100, "xp": 0,
+		"inventory": {"agua_coco": 1}, "authoritative": true}
+	ProductionSync.set_fake_transport(fake)
+	var res := await ProductionSync.claim_offline_all()
+	assert_eq(int(res.get("granted", -1)), 0, "replay nao conta recompensa nova")
+	assert_eq((res.get("replayed", []) as Array).size(), 1, "replay separado")
+	assert_eq(ProductionSync.pending_count(), 0, "pendencia limpa")
+	assert_eq(int(GameState.inventory.get("agua_coco", 0)), 1, "inventario do servidor")
+
+
+func test_sql_counts_granted_only_when_not_duplicate() -> void:
+	var sql := FileAccess.get_file_as_string("res://supabase_migration_v3.sql")
+	assert_true(sql.contains("v_granted int := 0"), "contador separado")
+	assert_true(sql.contains("v_replayed jsonb := '[]'::jsonb"), "lista de replays")
+	assert_true(sql.contains("if coalesce((v_res->>'duplicate')::boolean, false) then"),
+		"replay tratado a parte")
+	assert_true(sql.contains("v_granted := v_granted + 1"), "so conta recompensa nova")
+	assert_true(sql.contains("'granted', v_granted"), "devolve o contador")
+	assert_true(sql.contains("'replayed', v_replayed"), "devolve replays")
+	assert_false(sql.contains("'granted', jsonb_array_length(v_applied)"),
+		"replay nao infla granted")
