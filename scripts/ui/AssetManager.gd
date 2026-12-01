@@ -483,7 +483,19 @@ func _on_upgrade() -> void:
 		return
 	match _category:
 		"equipment":
-			GameState.upgrade_station(_selected_id)
+			var cost := GameState.station_upgrade_cost(_selected_id)
+			var req := {
+				"op_id": "upgrade_%s_%s_%d" % [GameState.player_id, _selected_id, Time.get_ticks_usec()],
+				"station_id": _selected_id,
+				"claimed_cost": cost,
+			}
+			var res: Dictionary
+			if ServerValidation.is_remote():
+				res = await ServerValidation.upgrade_station_remote(req)
+			else:
+				res = ServerValidation.upgrade_station(req)
+			if not bool(res.get("ok", false)):
+				_detail_status.text = "Melhoria recusada: %s" % str(res.get("reason", "erro"))
 		"upgrade":
 			GameState.purchase_upgrade(_selected_id)
 	_refresh()

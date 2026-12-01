@@ -115,20 +115,31 @@ func _on_input_event(_viewport, event, _shape_idx) -> void:
 func try_serve() -> bool:
 	if is_served:
 		return false
-	if GameState.remove_inventory(wanted, 1):
-		is_served = true
-		var price := int(Economy.sell_price(wanted) * pay_mult)
-		GameState.add_coins(price)
-		GameState.add_xp(Economy.xp_reward(wanted))
-		AudioManager.play_sale()
-		AudioManager.play_customer_happy()
-		_play_anim("happy")
-		served.emit(wanted)
-		if get_tree():
-			await get_tree().create_timer(0.5).timeout
-		queue_free()
-		return true
-	return false
+	var price := int(Economy.sell_price(wanted) * pay_mult)
+	var req := {
+		"op_id": "sale_%s_%s_%d" % [GameState.player_id, wanted, Time.get_ticks_usec()],
+		"product_id": wanted,
+		"customer_mult": pay_mult,
+		"claimed_price": price,
+		"claimed_xp": Economy.xp_reward(wanted),
+		"wallet_before": GameState.coins,
+	}
+	var res: Dictionary
+	if ServerValidation.is_remote():
+		res = await ServerValidation.submit_sale_remote(req)
+	else:
+		res = ServerValidation.submit_sale(req)
+	if not bool(res.get("ok", false)):
+		return false
+	is_served = true
+	AudioManager.play_sale()
+	AudioManager.play_customer_happy()
+	_play_anim("happy")
+	served.emit(wanted)
+	if get_tree():
+		await get_tree().create_timer(0.5).timeout
+	queue_free()
+	return true
 
 func _play_anim(anim_name: String) -> void:
 	if anim_player and anim_player.has_animation(anim_name):
