@@ -113,3 +113,8 @@ theme_type_variation = "Menu"
 text = "🏝️ Visitar"
 custom_minimum_size = Vector2(120, 80)
 theme_type_variation = "Menu"
+
+[node name="BtnAssets" type="Button" parent="UI/MenuButtons"]
+text = "🧰 Gerenciar"
+custom_minimum_size = Vector2(150, 80)
+theme_type_variation = "Menu"

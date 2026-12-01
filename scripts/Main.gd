@@ -44,23 +44,33 @@ func _setup_menu_buttons() -> void:
 	btn_friends.pressed.connect(func(): _open_dialog("FriendsUI"))
 	btn_ranking.pressed.connect(func(): _open_dialog("RankingUI"))
 	btn_visit.pressed.connect(func(): _open_dialog("VisitKioskUI"))
+	var btn_assets = $UI/MenuButtons/BtnAssets
+	if btn_assets:
+		btn_assets.pressed.connect(func(): _open_dialog("AssetManager"))
 
 func _open_dialog(dialog_name: String) -> void:
 	AudioManager.play_ui_click()
+	var scene_path := "res://scenes/ui/%s.tscn" % dialog_name
 	var path := "res://scripts/ui/%s.gd" % dialog_name
-	if not ResourceLoader.exists(path):
+	if not ResourceLoader.exists(scene_path) and not ResourceLoader.exists(path):
 		push_warning("Dialog not found: %s" % dialog_name)
 		return
 	var dialog = dialog_instances.get(dialog_name)
 	if dialog == null or not is_instance_valid(dialog):
-		dialog = load(path).new()
+		if ResourceLoader.exists(scene_path):
+			dialog = load(scene_path).instantiate()
+		else:
+			dialog = load(path).new()
 		if dialog_name == "Shop":
 			dialog.quiosque_ref = kiosk_ref
 			dialog.area_ref = expansion_area
 		# a PopupPanel only opens when it is inside the scene tree
 		add_child(dialog)
 		dialog_instances[dialog_name] = dialog
-	dialog.popup_centered(Vector2i(480, 420))
+	if dialog.has_method("open_manager"):
+		dialog.open_manager()
+	else:
+		dialog.popup_centered(Vector2i(480, 420))
 
 func _build_quiosque() -> void:
 	var kiosk = load("res://scenes/kiosk/KioskBase.tscn").instantiate()

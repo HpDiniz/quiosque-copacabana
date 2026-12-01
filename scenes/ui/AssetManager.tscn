@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/AssetManager.gd" id="1"]
+
+[node name="AssetManager" type="PopupPanel"]
+size = Vector2i(1000, 1700)
+script = ExtResource("1")

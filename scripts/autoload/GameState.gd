@@ -22,6 +22,7 @@ var stations: Dictionary = {}
 var unlocked_products: Array = ["agua_coco"]
 var unlocked_stations: Array = ["balcao"]
 var purchased_upgrades: Array = []
+var equipped_assets: Dictionary = {}
 var expansion_bought: bool = false
 var theme_color_node: Node = null
 var last_save_ts: int = 0
@@ -85,6 +86,104 @@ func _unlock_for_level(l: int) -> void:
 func _mark_dirty() -> void:
 	SaveManager.schedule_save()
 
+
+# --- asset manager domain (single source of truth) ----------------------
+
+func is_station_unlocked(station_id: String) -> bool:
+	return unlocked_stations.has(station_id)
+
+
+func station_level(station_id: String) -> int:
+	if not is_station_unlocked(station_id):
+		return 0
+	return int(stations.get(station_id, {}).get("level", 1))
+
+
+func station_upgrade_cost(station_id: String) -> int:
+	var s := Content.find_station(station_id)
+	if s.is_empty():
+		return 0
+	var base := int(s.get("base_cost", 0))
+	if base <= 0:
+		base = 100
+	return base * maxi(station_level(station_id), 1)
+
+
+func can_upgrade_station(station_id: String) -> bool:
+	var cost := station_upgrade_cost(station_id)
+	return cost > 0 and coins >= cost
+
+
+func upgrade_station(station_id: String) -> bool:
+	if Content.find_station(station_id).is_empty():
+		return false
+	var cost := station_upgrade_cost(station_id)
+	if not spend_coins(cost):
+		return false
+	if not is_station_unlocked(station_id):
+		unlocked_stations.append(station_id)
+		stations[station_id] = {"level": 1, "queue": []}
+	else:
+		stations[station_id]["level"] = station_level(station_id) + 1
+	state_changed.emit()
+	_mark_dirty()
+	return true
+
+
+func has_upgrade(upgrade_id: String) -> bool:
+	return purchased_upgrades.has(upgrade_id)
+
+
+func upgrade_cost(upgrade_id: String) -> int:
+	for u in Content.upgrades:
+		if u.get("id", "") == upgrade_id:
+			return int(u.get("cost", 0))
+	return 0
+
+
+func purchase_upgrade(upgrade_id: String) -> bool:
+	if has_upgrade(upgrade_id):
+		return false
+	if upgrade_cost(upgrade_id) <= 0:
+		return false
+	if not spend_coins(upgrade_cost(upgrade_id)):
+		return false
+	purchased_upgrades.append(upgrade_id)
+	state_changed.emit()
+	_mark_dirty()
+	return true
+
+
+func equip_asset(category: String, asset_id: String) -> bool:
+	match category:
+		"equipment":
+			if not is_station_unlocked(asset_id):
+				return false
+		"upgrade":
+			if not has_upgrade(asset_id):
+				return false
+		"stock":
+			return false
+		_:
+			return false
+	equipped_assets[category] = asset_id
+	state_changed.emit()
+	_mark_dirty()
+	return true
+
+
+func is_asset_equipped(category: String, asset_id: String) -> bool:
+	return str(equipped_assets.get(category, "")) == asset_id
+
+
+func use_inventory_item(product_id: String) -> bool:
+	if not remove_inventory(product_id, 1):
+		return false
+	var p := Content.find_product(product_id)
+	if not p.is_empty():
+		add_xp(int(p.get("xp_reward", 0)))
+	return true
+
 func get_state_dict() -> Dictionary:
 	return {
 		"player_id": player_id,
@@ -98,6 +197,7 @@ func get_state_dict() -> Dictionary:
 		"unlocked_products": unlocked_products,
 		"unlocked_stations": unlocked_stations,
 		"purchased_upgrades": purchased_upgrades,
+		"equipped_assets": equipped_assets,
 		"expansion_bought": expansion_bought,
 		"last_save_ts": Time.get_unix_time_from_system(),
 	}
@@ -114,6 +214,7 @@ func apply_state(d: Dictionary) -> void:
 	unlocked_products = d.get("unlocked_products", unlocked_products)
 	unlocked_stations = d.get("unlocked_stations", unlocked_stations)
 	purchased_upgrades = d.get("purchased_upgrades", purchased_upgrades)
+	equipped_assets = d.get("equipped_assets", equipped_assets)
 	expansion_bought = d.get("expansion_bought", expansion_bought)
 	last_save_ts = d.get("last_save_ts", last_save_ts)
 	state_changed.emit()
