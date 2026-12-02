@@ -4,6 +4,7 @@ const StationScript = preload("res://scripts/production/Station.gd")
 const CustomerScript = preload("res://scripts/customers/Customer.gd")
 const ProductIcons = preload("res://scripts/ui/ProductIcons.gd")
 const GridViewScript = preload("res://scripts/system/GridView.gd")
+const ConstructionModeScript = preload("res://scripts/system/ConstructionMode.gd")
 
 const KIOSK_TILE := Vector2i(4, 2)
 const KIOSK_FOOTPRINT := Vector2i(2, 2)
@@ -17,6 +18,7 @@ var spawn_interval: float = 6.0
 var kiosk_ref: Node = null
 var camera_ref: Camera2D = null
 var grid_view = null
+var construction_ref = null
 var expansion_area: ColorRect = null
 var _extra_station_built: bool = false
 # one live instance per dialog: reopened instead of rebuilt (no duplicate signals)
@@ -32,6 +34,7 @@ func _ready() -> void:
 	_handle_deep_link()
 	_build_grid()
 	_build_quiosque()
+	_build_construction()
 	_setup_camera()
 	_setup_menu_buttons()
 	GameState.coins_changed.connect(_on_coins)
@@ -64,6 +67,14 @@ func _setup_menu_buttons() -> void:
 	var btn_assets = $UI/MenuButtons/BtnAssets
 	if btn_assets:
 		btn_assets.pressed.connect(func(): _open_dialog("AssetManager"))
+	var btn_build := Button.new()
+	btn_build.name = "BtnBuild"
+	btn_build.text = "🔨"
+	btn_build.tooltip_text = "Modo construção"
+	btn_build.custom_minimum_size = Vector2(70, 80)
+	btn_build.theme_type_variation = "Menu"
+	btn_build.pressed.connect(func(): construction_ref.enter())
+	$UI/MenuButtons.add_child(btn_build)
 
 func _open_dialog(dialog_name: String) -> void:
 	AudioManager.play_ui_click()
@@ -81,6 +92,8 @@ func _open_dialog(dialog_name: String) -> void:
 		if dialog_name == "Shop":
 			dialog.quiosque_ref = kiosk_ref
 			dialog.area_ref = expansion_area
+		if dialog_name == "AssetManager":
+			dialog.construction_ref = construction_ref
 		# a PopupPanel only opens when it is inside the scene tree
 		add_child(dialog)
 		dialog_instances[dialog_name] = dialog
@@ -107,6 +120,13 @@ func _on_tile_selected(tile: Vector2i) -> void:
 
 func _on_tile_deselected() -> void:
 	pass
+
+
+func _build_construction() -> void:
+	construction_ref = ConstructionModeScript.new()
+	construction_ref.name = "ConstructionMode"
+	add_child(construction_ref)
+	construction_ref.setup(self, grid_view)
 
 
 func _build_quiosque() -> void:
@@ -169,6 +189,8 @@ func _add_station_controls(st_node: Node2D, station_id: String) -> void:
 	btn.theme_type_variation = "Menu"
 	btn.pressed.connect(func(): _enqueue_product(st_node, station_id))
 	st_node.add_child(btn)
+	opt.add_to_group("station_ui")
+	btn.add_to_group("station_ui")
 
 func _make_station(id: String, pos: Vector2) -> Node2D:
 	var n := Node2D.new()

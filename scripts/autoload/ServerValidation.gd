@@ -332,6 +332,43 @@ func purchase_expansion_remote(req: Dictionary) -> Dictionary:
 	return remote
 
 
+func purchase_furniture(req: Dictionary) -> Dictionary:
+	var furniture_id := str(req.get("furniture_id", ""))
+	var claimed_cost := int(req.get("claimed_cost", -1))
+	var op := _op_key(str(req.get("op_id", "")))
+	if op == "":
+		return _reject("furniture", "missing_op_id", "")
+	if not local_mock_allowed():
+		return _reject("furniture", "server_validation_required", op)
+	var cached = _ops.get(op)
+	if cached != null:
+		var dup: Dictionary = cached.duplicate(true)
+		dup["duplicate"] = true
+		return dup
+
+	var item := Content.find_furniture(furniture_id)
+	if item.is_empty():
+		return _reject("furniture", "unknown_furniture", op)
+	var price := int(item.get("price", 0))
+	if claimed_cost != price:
+		return _reject("furniture", "price_mismatch", op)
+	if GameState.level < int(item.get("level", 1)):
+		return _reject("furniture", "level_too_low", op)
+	if not GameState.spend_coins(price):
+		return _reject("furniture", "insufficient_balance", op)
+
+	var result := {
+		"ok": true,
+		"duplicate": false,
+		"furniture_id": furniture_id,
+		"coins": GameState.coins,
+		"authoritative": false,
+		"mode": "local_mock",
+	}
+	_ops[op] = result.duplicate(true)
+	return result
+
+
 # --- ranking -------------------------------------------------------------
 
 func submit_score(req: Dictionary) -> Dictionary:

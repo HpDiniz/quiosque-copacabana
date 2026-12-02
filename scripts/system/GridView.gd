@@ -23,6 +23,9 @@ var origin: Vector2 = Vector2(540, 450)
 var grid = null
 var blocked_tiles: Dictionary = {}
 var selected_tile: Vector2i = Vector2i(-1, -1)
+var input_enabled: bool = true
+var preview_tiles: Dictionary = {}
+var preview_valid: bool = true
 
 
 func _ready() -> void:
@@ -48,6 +51,26 @@ func set_blocked(tile: Vector2i) -> void:
 
 func clear_blocked(tile: Vector2i) -> void:
 	blocked_tiles.erase(tile)
+	queue_redraw()
+
+
+# --- Placement preview ---------------------------------------------------
+
+# Marks every tile covered by a preview footprint. Invalid previews paint the
+# whole footprint red, including out-of-grid tiles.
+func show_placement_preview(tile: Vector2i, footprint: Vector2i, rotation: int = 0, valid: bool = true) -> void:
+	preview_tiles.clear()
+	preview_valid = valid
+	var size: Vector2i = grid.rotated_size(footprint, rotation)
+	for dx in range(size.x):
+		for dy in range(size.y):
+			preview_tiles[Vector2i(tile.x + dx, tile.y + dy)] = valid
+	queue_redraw()
+
+
+func clear_placement_preview() -> void:
+	preview_tiles.clear()
+	preview_valid = true
 	queue_redraw()
 
 
@@ -134,6 +157,7 @@ func _draw() -> void:
 	var order: Array = _tile_order()
 	for tile in order:
 		_draw_tile(tile, tile_state(tile))
+	_draw_preview()
 	if _in_bounds(selected_tile):
 		_draw_selection(selected_tile)
 
@@ -166,6 +190,23 @@ func _draw_tile(tile: Vector2i, state: String) -> void:
 	draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3], points[0]]), COLOR_GRID, 1.0)
 
 
+func _draw_preview() -> void:
+	if preview_tiles.is_empty():
+		return
+	for tile in preview_tiles:
+		var c := tile_to_world(tile)
+		var points := PackedVector2Array([
+			c + Vector2(0, -TILE_H / 2.0),
+			c + Vector2(TILE_W / 2.0, 0),
+			c + Vector2(0, TILE_H / 2.0),
+			c + Vector2(-TILE_W / 2.0, 0),
+		])
+		var color := Color(0.25, 0.78, 0.42, 0.55) if preview_valid else Color(0.88, 0.18, 0.16, 0.62)
+		draw_colored_polygon(points, color)
+		points.append(points[0])
+		draw_polyline(points, Color(1, 1, 1, 0.75), 2.0)
+
+
 func _draw_selection(tile: Vector2i) -> void:
 	var c := tile_to_world(tile)
 	var points := PackedVector2Array([
@@ -184,6 +225,8 @@ func _draw_selection(tile: Vector2i) -> void:
 # --- Input ---
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not input_enabled:
+		return
 	var world_pos := Vector2.ZERO
 	var pressed := false
 	if event is InputEventScreenTouch and event.pressed:

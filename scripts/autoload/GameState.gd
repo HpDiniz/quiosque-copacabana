@@ -35,6 +35,8 @@ var expansions: Array = []
 const GridPlacementScript = preload("res://scripts/system/GridPlacement.gd")
 var grid = GridPlacementScript.new()
 var placements: Dictionary = grid.placements
+# Stored construction furniture: furniture_id -> count.
+var furniture_inventory: Dictionary = {}
 const BASE_CUSTOMER_CAPACITY := 4
 var avatar_variant: String = "local"
 var avatar_state: String = "neutral"
@@ -75,6 +77,28 @@ func remove_inventory(product_id: String, amount: int = 1) -> bool:
 	inventory[product_id] = int(inventory.get(product_id, 0)) - amount
 	_mark_dirty()
 	return true
+
+# --- construction furniture inventory ----------------------------------
+
+func add_furniture_item(furniture_id: String, amount: int = 1) -> void:
+	if furniture_id == "" or amount <= 0:
+		return
+	furniture_inventory[furniture_id] = int(furniture_inventory.get(furniture_id, 0)) + amount
+	_mark_dirty()
+
+func take_furniture_item(furniture_id: String, amount: int = 1) -> bool:
+	if int(furniture_inventory.get(furniture_id, 0)) < amount:
+		return false
+	var left := int(furniture_inventory.get(furniture_id, 0)) - amount
+	if left > 0:
+		furniture_inventory[furniture_id] = left
+	else:
+		furniture_inventory.erase(furniture_id)
+	_mark_dirty()
+	return true
+
+func furniture_count(furniture_id: String) -> int:
+	return int(furniture_inventory.get(furniture_id, 0))
 
 func add_xp(n: int) -> void:
 	xp += n
@@ -257,6 +281,7 @@ func get_state_dict() -> Dictionary:
 		"avatar_variant": avatar_variant,
 		"avatar_state": avatar_state,
 		"placements": grid.save_state(),
+		"furniture_inventory": furniture_inventory,
 		"last_save_ts": Time.get_unix_time_from_system(),
 	}
 
@@ -290,6 +315,14 @@ func apply_state(d: Dictionary) -> void:
 	if typeof(placements_data) != TYPE_DICTIONARY:
 		placements_data = {}
 	grid.load_state(placements_data)
+	var inv_data = d.get("furniture_inventory", {})
+	if typeof(inv_data) != TYPE_DICTIONARY:
+		inv_data = {}
+	furniture_inventory = {}
+	for item_id in inv_data:
+		var count := int(inv_data[item_id])
+		if count > 0:
+			furniture_inventory[String(item_id)] = count
 	last_save_ts = d.get("last_save_ts", last_save_ts)
 	state_changed.emit()
 	avatar_changed.emit(avatar_variant, avatar_state)
