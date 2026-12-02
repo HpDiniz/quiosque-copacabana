@@ -54,8 +54,10 @@ var _btn_rotate: Button
 var _btn_remove: Button
 var _btn_sell: Button
 var _btn_confirm: Button
+var _card_pool: Array = []
 
 var _touch_count: int = 0
+var _multi_touch: bool = false
 var _press_tile: Vector2i = Vector2i(-1, -1)
 var _press_msec: int = 0
 var _dragging: bool = false
@@ -427,12 +429,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed:
 			_touch_count += 1
 			if _touch_count > 1:
+				# Two-finger gesture: let zoom/pan pass through to the camera.
+				_multi_touch = true
 				return
 			_on_press(_event_world(event.position))
 			get_viewport().set_input_as_handled()
 		else:
 			_touch_count = maxi(_touch_count - 1, 0)
 			if _touch_count == 0:
+				if _multi_touch:
+					_multi_touch = false
+					_dragging = false
+					return
 				_on_release(_event_world(event.position))
 				get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
@@ -533,12 +541,14 @@ func _build_ui() -> void:
 	top_row.add_theme_constant_override("separation", 12)
 	top_margin.add_child(top_row)
 	var title := Label.new()
-	title.text = "🔨 Modo Construção"
+	title.text = "🔨 Construção"
+	title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	title.add_theme_font_size_override("font_size", 26)
 	top_row.add_child(title)
 	_coins_label = Label.new()
 	_coins_label.add_theme_font_size_override("font_size", 22)
 	_coins_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	top_row.add_child(_coins_label)
 	var close := Button.new()
 	close.text = "Sair"
@@ -696,17 +706,16 @@ func _refresh_ui() -> void:
 	_shop_tab.disabled = _tab == "shop"
 	_inventory_tab.disabled = _tab == "inventory"
 	_category_picker.visible = _tab == "shop"
-	for child in _list_box.get_children():
-		_list_box.remove_child(child)
-		child.queue_free()
+	var entries: Array = []
 	if _tab == "shop":
 		for item in _shop_items():
-			_list_box.add_child(_item_card(item))
+			entries.append({"item": item, "count": 0})
 	else:
 		for item_id in GameState.furniture_inventory.keys():
 			var item := Content.find_furniture(str(item_id))
 			if not item.is_empty():
-				_list_box.add_child(_inventory_card(item, int(GameState.furniture_inventory[item_id])))
+				entries.append({"item": item, "count": int(GameState.furniture_inventory[item_id])})
+	_render_cards(entries)
 	_btn_rotate.visible = not preview_item.is_empty() or selected_instance != ""
 	_btn_confirm.visible = not preview_item.is_empty()
 	_btn_remove.visible = selected_instance != ""
@@ -723,35 +732,54 @@ func _shop_items() -> Array:
 	return out
 
 
-func _item_card(item: Dictionary) -> Button:
-	var card := Button.new()
-	card.custom_minimum_size = Vector2(470, 84)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.clip_text = true
+func _render_cards(entries: Array) -> void:
+	while _card_pool.size() < entries.size():
+		var card := Button.new()
+		card.custom_minimum_size = Vector2(470, 84)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.clip_text = true
+		card.expand_icon = true
+		card.add_theme_constant_override("icon_max_width", 48)
+		card.pressed.connect(_on_card_pressed.bind(card))
+		_list_box.add_child(card)
+		_card_pool.append(card)
+	for i in range(_card_pool.size()):
+		var card: Button = _card_pool[i]
+		if i >= entries.size():
+			card.visible = false
+			continue
+		card.visible = true
+		if _tab == "shop":
+			_configure_shop_card(card, entries[i]["item"])
+		else:
+			_configure_inventory_card(card, entries[i]["item"], int(entries[i]["count"]))
+
+
+func _on_card_pressed(card: Button) -> void:
+	var item_id := str(card.get_meta("item_id", ""))
+	if item_id == "":
+		return
+	if str(card.get_meta("source", "shop")) == "inventory":
+		arm_inventory(item_id)
+	else:
+		arm_item(item_id)
+
+
+func _configure_shop_card(card: Button, item: Dictionary) -> void:
+	card.set_meta("source", "shop")
+	card.set_meta("item_id", str(item.get("id", "")))
+	var item_id := str(item.get("id", ""))
 	card.text = "%s — 🪙%d — %dx%d — %s" % [
-		str(item.get("name", item.get("id", ""))), int(item.get("price", 0)),
+		str(item.get("name", item_id)), int(item.get("price", 0)),
 		_footprint_of(item).x, _footprint_of(item).y,
 		str(CATEGORY_TITLES.get(str(item.get("category", "")), ""))]
 	card.tooltip_text = str(item.get("description", ""))
-	var tex = load(str(item.get("sprite", "")))
-	if tex != null:
-		card.icon = tex
-		card.expand_icon = true
-		card.add_theme_constant_override("icon_max_width", 48)
-	card.pressed.connect(func(): arm_item(str(item.get("id", ""))))
-	return card
+	card.icon = load(str(item.get("sprite", "")))
 
 
-func _inventory_card(item: Dictionary, count: int) -> Button:
-	var card := Button.new()
-	card.custom_minimum_size = Vector2(470, 84)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.clip_text = true
-	card.text = "%s — x%d no inventário" % [str(item.get("name", item.get("id", ""))), count]
-	var tex = load(str(item.get("sprite", "")))
-	if tex != null:
-		card.icon = tex
-		card.expand_icon = true
-		card.add_theme_constant_override("icon_max_width", 48)
-	card.pressed.connect(func(): arm_inventory(str(item.get("id", ""))))
-	return card
+func _configure_inventory_card(card: Button, item: Dictionary, count: int) -> void:
+	card.set_meta("source", "inventory")
+	card.set_meta("item_id", str(item.get("id", "")))
+	var item_id := str(item.get("id", ""))
+	card.text = "%s — x%d no inventário" % [str(item.get("name", item_id)), count]
+	card.icon = load(str(item.get("sprite", "")))
