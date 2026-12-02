@@ -194,6 +194,7 @@ func test_gamestate_round_trip_keeps_placements_and_economy() -> void:
 	GameState.coins = 777
 	GameState.inventory = {"agua_coco": 3}
 	GameState.expansions = ["salao"]
+	var before := GameState.grid.get_placement_count()
 	var id: String = GameState.grid.place(2, 3, Vector2i(1, 1), 0, "fogao")
 	var saved := GameState.get_state_dict()
 	assert_true(saved.has("placements"))
@@ -207,7 +208,7 @@ func test_gamestate_round_trip_keeps_placements_and_economy() -> void:
 	assert_eq(GameState.coins, 777)
 	assert_eq(GameState.inventory, {"agua_coco": 3})
 	assert_eq(GameState.expansions, ["salao"])
-	assert_eq(GameState.grid.get_placement_count(), 1)
+	assert_eq(GameState.grid.get_placement_count(), before + 1)
 	assert_eq(GameState.grid.get_placement(id).definition_id, "fogao")
 	# The shared dictionary stays in sync with the model.
 	assert_true(GameState.placements.has(id))

@@ -3,6 +3,11 @@ extends Node2D
 const StationScript = preload("res://scripts/production/Station.gd")
 const CustomerScript = preload("res://scripts/customers/Customer.gd")
 const ProductIcons = preload("res://scripts/ui/ProductIcons.gd")
+const GridViewScript = preload("res://scripts/system/GridView.gd")
+
+const KIOSK_TILE := Vector2i(4, 2)
+const KIOSK_FOOTPRINT := Vector2i(2, 2)
+const STATION_TILES := [Vector2i(1, 8), Vector2i(5, 8), Vector2i(9, 8)]
 
 var stations_nodes: Array = []
 var customers: Array = []
@@ -11,6 +16,7 @@ var spawn_interval: float = 6.0
 
 var kiosk_ref: Node = null
 var camera_ref: Camera2D = null
+var grid_view = null
 var expansion_area: ColorRect = null
 var _extra_station_built: bool = false
 # one live instance per dialog: reopened instead of rebuilt (no duplicate signals)
@@ -24,6 +30,7 @@ var lost_customers: int = 0
 
 func _ready() -> void:
 	_handle_deep_link()
+	_build_grid()
 	_build_quiosque()
 	_setup_camera()
 	_setup_menu_buttons()
@@ -82,17 +89,37 @@ func _open_dialog(dialog_name: String) -> void:
 	else:
 		dialog.popup_centered(Vector2i(480, 420))
 
+func _build_grid() -> void:
+	grid_view = GridViewScript.new()
+	grid_view.name = "GridView"
+	grid_view.setup(Vector2(540, 500), GameState.grid)
+	# Reserved entrance path, kept clear for future walkability.
+	grid_view.set_blocked(Vector2i(4, 9))
+	grid_view.set_blocked(Vector2i(5, 9))
+	add_child(grid_view)
+	grid_view.tile_selected.connect(_on_tile_selected)
+	grid_view.tile_deselected.connect(_on_tile_deselected)
+
+
+func _on_tile_selected(tile: Vector2i) -> void:
+	pass
+
+
+func _on_tile_deselected() -> void:
+	pass
+
+
 func _build_quiosque() -> void:
 	var kiosk = load("res://scenes/kiosk/KioskBase.tscn").instantiate()
-	kiosk.position = Vector2(540, 960)
 	add_child(kiosk)
 	kiosk_ref = kiosk
+	grid_view.place_node(kiosk, "quiosque", KIOSK_TILE, KIOSK_FOOTPRINT, 0, "quiosque")
 	for i in range(3):
 		var sid := "cozinha%d" % (i+1)
 		var st_scene = load("res://scenes/kiosk/StationCozinha.tscn")
 		var st_node = st_scene.instantiate()
-		st_node.position = Vector2(210 + i*220, 700)
 		add_child(st_node)
+		grid_view.place_node(st_node, sid, STATION_TILES[i], Vector2i(1, 1), 0, "fogao")
 		stations_nodes.append(st_node)
 		_add_station_controls(st_node, sid)
 	# expansion area
@@ -113,8 +140,8 @@ func _refresh_expansion_effects() -> void:
 		_extra_station_built = true
 		var st_scene = load("res://scenes/kiosk/StationCozinha.tscn")
 		var st_node = st_scene.instantiate()
-		st_node.position = Vector2(210 + 3*220, 700)
 		add_child(st_node)
+		grid_view.place_node(st_node, "cozinha4", Vector2i(9, 7), Vector2i(1, 1), 0, "fogao")
 		stations_nodes.append(st_node)
 		_add_station_controls(st_node, "cozinha4")
 
