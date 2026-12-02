@@ -4,18 +4,20 @@ extends PopupPanel
 
 const ProductIcons = preload("res://scripts/ui/ProductIcons.gd")
 
-const CATEGORIES := ["equipment", "stock", "upgrade", "expansion"]
+const CATEGORIES := ["equipment", "stock", "upgrade", "expansion", "furniture"]
 const CATEGORY_TITLES := {
 	"equipment": "Equipamentos",
 	"stock": "Estoque",
 	"upgrade": "Melhorias",
 	"expansion": "Ampliações",
+	"furniture": "Móveis",
 }
 
 var _category: String = "equipment"
 var _selected_id: String = ""
 var _pending_equip: Dictionary = {}
 var _pending_expansion: String = ""
+var construction_ref: Node = null
 
 var _list_box: VBoxContainer
 var _tab_buttons: Dictionary = {}
@@ -141,6 +143,13 @@ func _build_ui() -> void:
 	_xp_label.name = "XpLabel"
 	_xp_label.add_theme_font_size_override("font_size", 22)
 	top.add_child(_xp_label)
+
+	var build_button := Button.new()
+	build_button.name = "BuildButton"
+	build_button.text = "🔨 Construir"
+	build_button.custom_minimum_size = Vector2(150, 72)
+	build_button.pressed.connect(_open_construction)
+	top.add_child(build_button)
 
 	var tabs := HBoxContainer.new()
 	tabs.name = "Tabs"
@@ -356,6 +365,19 @@ func _items_for(category: String) -> Array:
 					"capacity": int(e.get("capacity", 0)),
 					"adds_station": str(e.get("adds_station", "")),
 				})
+		"furniture":
+			for f in Content.furniture:
+				var fp = f.get("footprint", [1, 1])
+				out.append({
+					"id": str(f.get("id", "")),
+					"name": str(f.get("name", f.get("id", ""))),
+					"cost": int(f.get("price", 0)),
+					"level": int(f.get("level", 1)),
+					"footprint": Vector2i(int(fp[0]), int(fp[1])),
+					"furniture_category": str(f.get("category", "")),
+					"description": str(f.get("description", "")),
+					"owned": false,
+				})
 	return out
 
 
@@ -437,6 +459,9 @@ func _state_text(item: Dictionary) -> String:
 			if bool(item.get("locked", false)):
 				return "Bloqueado"
 			return "Disponível"
+		"furniture":
+			var fp: Vector2i = item.get("footprint", Vector2i.ONE)
+			return "%s · %dx%d" % [str(item.get("furniture_category", "")), fp.x, fp.y]
 	return ""
 
 
@@ -524,11 +549,30 @@ func _update_detail(item: Dictionary) -> void:
 				_detail_status.text = "Moedas insuficientes para construir."
 			elif _pending_expansion == id:
 				_detail_status.text = "Pré-visualização pronta. Toque em Construir de novo para confirmar."
+		"furniture":
+			var ffp: Vector2i = item.get("footprint", Vector2i.ONE)
+			_detail_info.text = "%s\nOcupa %dx%d · Nível %d · 🪙 %d" % [
+				str(item.get("description", "")), ffp.x, ffp.y,
+				int(item.get("level", 1)), int(item.get("cost", 0))]
+			_use_button.text = "Colocar na grade"
+			_use_button.disabled = GameState.level < int(item.get("level", 1))
+			_upgrade_panel.visible = false
+			_apply_button.visible = false
+			if GameState.level < int(item.get("level", 1)):
+				_detail_status.text = "Requer nível %d." % int(item.get("level", 1))
 	if not _pending_equip.is_empty() and str(_pending_equip.get("id", "")) == id:
 		_detail_status.text = "Pronto para aplicar. Use Aplicar para confirmar."
 
 
 # --- actions -------------------------------------------------------------
+
+func _open_construction() -> void:
+	if construction_ref == null:
+		_detail_status.text = "Modo construção indisponível."
+		return
+	cancel_and_close()
+	construction_ref.enter()
+
 
 func _on_use() -> void:
 	if _selected_id == "":
@@ -542,6 +586,13 @@ func _on_use() -> void:
 		"upgrade":
 			if GameState.has_upgrade(_selected_id):
 				_pending_equip = {"category": "upgrade", "id": _selected_id}
+		"furniture":
+			if construction_ref == null:
+				_detail_status.text = "Modo construção indisponível."
+			else:
+				var item_id := _selected_id
+				cancel_and_close()
+				construction_ref.open_with_item(item_id)
 	_refresh()
 
 
@@ -630,4 +681,10 @@ func _texture_for(category: String, asset_id: String) -> Texture2D:
 					return load("res://assets/sprites/kiosk_awning.png")
 				_:
 					return load("res://assets/sprites/kiosk_awning.png")
+		"furniture":
+			var f := Content.find_furniture(asset_id)
+			if not f.is_empty():
+				var tex = load(str(f.get("sprite", "")))
+				if tex != null:
+					return tex
 	return null

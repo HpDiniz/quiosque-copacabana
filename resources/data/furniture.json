@@ -1,0 +1,145 @@
+[
+  {
+    "id": "fogao_portatil",
+    "name": "Fogão portátil",
+    "category": "cozinha",
+    "price": 180,
+    "footprint": [1, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/station/custom/stove_grill.png",
+    "description": "Ponto de preparo extra para o quiosque.",
+    "functional": {"role": "station", "station": "cozinha4"}
+  },
+  {
+    "id": "geladeira_bambu",
+    "name": "Geladeira bambu",
+    "category": "cozinha",
+    "price": 320,
+    "footprint": [1, 1],
+    "level": 2,
+    "sprite": "res://assets/sprites/station_fridge.png",
+    "description": "Armazena insumos e refresca bebidas.",
+    "functional": {"role": "storage", "capacity": 6}
+  },
+  {
+    "id": "balcao_bambu",
+    "name": "Balcão de bambu",
+    "category": "balcoes",
+    "price": 220,
+    "footprint": [2, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/station/custom/counter_bamboo.png",
+    "description": "Balcão de atendimento com espaço de apoio.",
+    "functional": {"role": "counter"}
+  },
+  {
+    "id": "mesa_bambu",
+    "name": "Mesa de bambu",
+    "category": "mesas",
+    "price": 140,
+    "footprint": [2, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/table_bamboo.png",
+    "description": "Mesa para quatro clientes.",
+    "functional": {"role": "table", "seats": 4}
+  },
+  {
+    "id": "cadeira_bambu",
+    "name": "Cadeira de bambu",
+    "category": "cadeiras",
+    "price": 45,
+    "footprint": [1, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/chair_bamboo.png",
+    "description": "Cadeira leve de praia.",
+    "functional": {"role": "seat", "seats": 1}
+  },
+  {
+    "id": "vaso_praia",
+    "name": "Vaso de praia",
+    "category": "decoracao",
+    "price": 35,
+    "footprint": [1, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/tiles/clay_pot.png",
+    "description": "Decoração tropical feita à mão.",
+    "functional": {"role": "decor"}
+  },
+  {
+    "id": "tocha_tiki",
+    "name": "Tocha tiki",
+    "category": "iluminacao",
+    "price": 60,
+    "footprint": [1, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/props/torch_tiki.png",
+    "description": "Iluminação quente para o fim de tarde.",
+    "functional": {"role": "light", "radius": 2}
+  },
+  {
+    "id": "parede_bambu",
+    "name": "Parede de bambu",
+    "category": "paredes",
+    "price": 70,
+    "footprint": [1, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/wall_bamboo.png",
+    "description": "Fecha o salão sem perder o clima de praia.",
+    "functional": {"role": "wall", "blocks_walk": true}
+  },
+  {
+    "id": "porta_bambu",
+    "name": "Porta de bambu",
+    "category": "portas",
+    "price": 90,
+    "footprint": [1, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/door_bamboo.png",
+    "description": "Entrada de serviço do quiosque.",
+    "functional": {"role": "door"}
+  },
+  {
+    "id": "janela_bambu",
+    "name": "Janela de bambu",
+    "category": "janelas",
+    "price": 75,
+    "footprint": [1, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/window_bamboo.png",
+    "description": "Ventilação e vista para o mar.",
+    "functional": {"role": "window"}
+  },
+  {
+    "id": "piso_madeira",
+    "name": "Piso de madeira",
+    "category": "pisos",
+    "price": 30,
+    "footprint": [1, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/floor_wood.png",
+    "description": "Piso de tábuas para o salão.",
+    "functional": {"role": "floor", "walkable": true, "flat": true}
+  },
+  {
+    "id": "fachada_quiosque",
+    "name": "Fachada de quiosque",
+    "category": "fachadas",
+    "price": 450,
+    "footprint": [2, 2],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/facade_kiosk.png",
+    "description": "Fachada completa com telhado de palha.",
+    "functional": {"role": "facade", "blocks_walk": true}
+  },
+  {
+    "id": "guarda_sol",
+    "name": "Guarda-sol listrado",
+    "category": "externos",
+    "price": 110,
+    "footprint": [1, 1],
+    "level": 1,
+    "sprite": "res://assets/sprites/props/umbrella_striped_beach.png",
+    "description": "Sombra para a área externa.",
+    "functional": {"role": "outdoor", "shade": true}
+  }
+]

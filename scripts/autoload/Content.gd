@@ -7,6 +7,7 @@ var customers: Array = []
 var stations: Array = []
 var upgrades: Array = []
 var expansions: Array = []
+var furniture: Array = []
 var xp_table: Array = []
 var balance: Dictionary = {}
 
@@ -20,6 +21,7 @@ func _load_all() -> void:
 	stations = _load_json("res://resources/data/stations.json")
 	upgrades = _load_json("res://resources/data/upgrades.json")
 	expansions = _load_json("res://resources/data/expansions.json")
+	furniture = _load_json("res://resources/data/furniture.json")
 	xp_table = _load_json("res://resources/data/xp.json")
 	var b = _load_json("res://resources/data/balance.json")
 	if typeof(b) == TYPE_DICTIONARY:
@@ -54,3 +56,15 @@ func find_station(id: String) -> Dictionary:
 	for s in stations:
 		if s.get("id","") == id: return s
 	return {}
+
+func find_furniture(id: String) -> Dictionary:
+	for f in furniture:
+		if f.get("id", "") == id: return f
+	return {}
+
+func furniture_for_category(category: String) -> Array:
+	var out: Array = []
+	for f in furniture:
+		if str(f.get("category", "")) == category:
+			out.append(f)
+	return out
