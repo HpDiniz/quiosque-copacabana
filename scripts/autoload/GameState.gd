@@ -30,6 +30,11 @@ var expansion_bought: bool = false
 # Purchased expansion ids (persisted). `expansion_bought` stays as a legacy
 # alias so older saves and screens keep working.
 var expansions: Array = []
+# Isometric grid model. `placements` shares the model dictionary so callers can
+# keep using GameState.placements while the model stays the single source of truth.
+const GridPlacementScript = preload("res://scripts/system/GridPlacement.gd")
+var grid = GridPlacementScript.new()
+var placements: Dictionary = grid.placements
 const BASE_CUSTOMER_CAPACITY := 4
 var avatar_variant: String = "local"
 var avatar_state: String = "neutral"
@@ -251,6 +256,7 @@ func get_state_dict() -> Dictionary:
 		"expansions": expansions,
 		"avatar_variant": avatar_variant,
 		"avatar_state": avatar_state,
+		"placements": grid.save_state(),
 		"last_save_ts": Time.get_unix_time_from_system(),
 	}
 
@@ -280,6 +286,10 @@ func apply_state(d: Dictionary) -> void:
 		avatar_variant = "local"
 	if not AVATAR_STATES.has(avatar_state):
 		avatar_state = "neutral"
+	var placements_data = d.get("placements", {})
+	if typeof(placements_data) != TYPE_DICTIONARY:
+		placements_data = {}
+	grid.load_state(placements_data)
 	last_save_ts = d.get("last_save_ts", last_save_ts)
 	state_changed.emit()
 	avatar_changed.emit(avatar_variant, avatar_state)
