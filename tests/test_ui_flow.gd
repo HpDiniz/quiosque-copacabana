@@ -44,6 +44,18 @@ func test_dialog_is_reused_not_duplicated() -> void:
 	assert_same(first, second, "reabrir deve reaproveitar a mesma instancia")
 	assert_true(second.visible)
 
+func test_furniture_menu_button_opens_dedicated_shop() -> void:
+	var main = await _spawn_main()
+	var btn_furniture = main.get_node_or_null("UI/MenuButtons/BtnFurniture")
+	assert_not_null(btn_furniture, "menu tem botao de moveis")
+	btn_furniture.pressed.emit()
+	await get_tree().process_frame
+	var shop = main.dialog_instances.get("FurnitureShop")
+	assert_not_null(shop, "botao abre a loja dedicada")
+	assert_true(shop.is_inside_tree())
+	assert_true(shop.visible, "loja dedicada visivel")
+
+
 func test_shop_gets_kiosk_and_area_refs() -> void:
 	var main = await _spawn_main()
 	main._open_dialog("Shop")

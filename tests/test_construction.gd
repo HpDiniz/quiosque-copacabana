@@ -234,11 +234,23 @@ func test_save_reload_restores_placed_furniture_and_inventory() -> void:
 
 
 func test_old_save_without_furniture_inventory_migrates() -> void:
+	# Save antigo: placements existem, mas nao ha furniture_inventory. As
+	# posicoes precisam sobreviver e continuar contando como "em uso".
+	_seed("cadeira_bambu")
+	cm.enter()
+	cm.arm_inventory("cadeira_bambu")
+	cm.preview_at(Vector2i(0, 5))
+	var placed_id: String = cm.confirm_preview()
+	cm.exit()
 	var legacy := GameState.get_state_dict().duplicate(true)
 	legacy.erase("furniture_inventory")
+	var count_before: int = grid.get_placement_count()
 	GameState.furniture_inventory = {"cadeira_bambu": 3}
 	GameState.apply_state(legacy)
-	assert_eq(GameState.furniture_inventory.size(), 0)
+	assert_eq(GameState.furniture_inventory.size(), 0, "inventario ausente migra vazio")
+	assert_true(grid.placements.has(placed_id), "posicao antiga preservada")
+	assert_eq(grid.get_placement_count(), count_before, "nenhuma posicao perdida")
+	assert_eq(GameState.furniture_in_use("cadeira_bambu"), 1, "em uso continua contando")
 
 
 func test_asset_manager_opens_construction_mode() -> void:

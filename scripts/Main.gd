@@ -67,6 +67,9 @@ func _setup_menu_buttons() -> void:
 	var btn_assets = $UI/MenuButtons/BtnAssets
 	if btn_assets:
 		btn_assets.pressed.connect(func(): _open_dialog("AssetManager"))
+	var btn_furniture = $UI/MenuButtons/BtnFurniture
+	if btn_furniture:
+		btn_furniture.pressed.connect(func(): _open_dialog("FurnitureShop"))
 	var btn_build := Button.new()
 	btn_build.name = "BtnBuild"
 	btn_build.text = "🔨"

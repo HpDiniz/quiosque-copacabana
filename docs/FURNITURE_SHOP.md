@@ -8,9 +8,10 @@ móveis (3 por categoria) em `resources/data/furniture.json`.
 
 ## Abrir
 
-*Gerenciar Quiosque → 🛋️ Loja*, ou pelo atalho de móveis do `AssetManager`.
-A loja cobre a tela, esconde HUD/menu/estação e mantém a grade escurecida ao
-fundo para contexto. O botão **🔨 Construir** abre o modo construção.
+Pelo botão **🛋️ Móveis** no menu inferior, por *Gerenciar Quiosque → 🛋️ Loja*,
+ou pelo atalho de móveis do `AssetManager`. A loja cobre a tela, esconde
+HUD/menu/estação e mantém a grade escurecida ao fundo para contexto. O botão
+**🔨 Construir** abre o modo construção.
 
 ## Fluxo de compra
 
