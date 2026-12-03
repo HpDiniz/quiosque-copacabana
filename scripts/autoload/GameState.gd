@@ -100,6 +100,18 @@ func take_furniture_item(furniture_id: String, amount: int = 1) -> bool:
 func furniture_count(furniture_id: String) -> int:
 	return int(furniture_inventory.get(furniture_id, 0))
 
+# Number of instances of a definition currently placed on the grid ("em uso").
+func furniture_in_use(furniture_id: String) -> int:
+	var total := 0
+	for data in grid.placements.values():
+		if typeof(data) == TYPE_DICTIONARY and str(data.get("definition_id", "")) == furniture_id:
+			total += 1
+	return total
+
+# Total ownership: stored units plus units already placed on the grid.
+func furniture_owned_total(furniture_id: String) -> int:
+	return furniture_count(furniture_id) + furniture_in_use(furniture_id)
+
 func add_xp(n: int) -> void:
 	xp += n
 	xp_changed.emit(xp)

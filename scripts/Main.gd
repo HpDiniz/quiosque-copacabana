@@ -67,6 +67,9 @@ func _setup_menu_buttons() -> void:
 	var btn_assets = $UI/MenuButtons/BtnAssets
 	if btn_assets:
 		btn_assets.pressed.connect(func(): _open_dialog("AssetManager"))
+	var btn_furniture = $UI/MenuButtons/BtnFurniture
+	if btn_furniture:
+		btn_furniture.pressed.connect(func(): _open_dialog("FurnitureShop"))
 	var btn_build := Button.new()
 	btn_build.name = "BtnBuild"
 	btn_build.text = "🔨"
@@ -93,6 +96,9 @@ func _open_dialog(dialog_name: String) -> void:
 			dialog.quiosque_ref = kiosk_ref
 			dialog.area_ref = expansion_area
 		if dialog_name == "AssetManager":
+			dialog.construction_ref = construction_ref
+			dialog.open_furniture_shop = func(): _open_dialog("FurnitureShop")
+		if dialog_name == "FurnitureShop":
 			dialog.construction_ref = construction_ref
 		# a PopupPanel only opens when it is inside the scene tree
 		add_child(dialog)

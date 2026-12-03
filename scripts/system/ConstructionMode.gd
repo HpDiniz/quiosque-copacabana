@@ -43,6 +43,7 @@ var _preview_sprite: Sprite2D
 var _ui_layer: CanvasLayer
 var _root: Control
 var _coins_label: Label
+var _stats_label: Label
 var _status_label: Label
 var _list_box: GridContainer
 var _shop_tab: Button
@@ -55,6 +56,8 @@ var _btn_remove: Button
 var _btn_sell: Button
 var _btn_confirm: Button
 var _card_pool: Array = []
+var _pending_purchase: Dictionary = {}
+var _pending_sell_instance: String = ""
 
 var _touch_count: int = 0
 var _multi_touch: bool = false
@@ -107,7 +110,14 @@ func exit() -> void:
 
 func open_with_item(item_id: String) -> void:
 	enter()
-	arm_item(item_id)
+	arm_inventory(item_id)
+
+
+# Opens the construction inventory already armed for an owned item. Used by the
+# dedicated furniture shop and the Asset Manager.
+func open_inventory_item(item_id: String) -> bool:
+	enter()
+	return arm_inventory(item_id)
 
 
 func _toggle_game_ui(show_game: bool) -> void:
@@ -193,16 +203,10 @@ func confirm_preview() -> String:
 			_status_label.text = "Item não está mais no inventário."
 			return ""
 	else:
-		var price := int(preview_item.get("price", 0))
-		var req := {
-			"op_id": "furniture_%s_%s_%d" % [GameState.player_id, item_id, Time.get_ticks_usec()],
-			"furniture_id": item_id,
-			"claimed_cost": price,
-		}
-		var res: Dictionary = ServerValidation.purchase_furniture(req)
-		if not bool(res.get("ok", false)):
-			_status_label.text = "Compra recusada: %s" % str(res.get("reason", "erro"))
-			return ""
+		# P3: purchasing and placing are separate actions. Only owned items can
+		# be positioned; the dedicated shop is the single purchase entry point.
+		_status_label.text = "Compre na loja antes de posicionar."
+		return ""
 	var instance_id := _place_item(preview_item, preview_tile, preview_rotation)
 	if instance_id == "":
 		# Atomic rollback: never keep coins/inventory spent without a placement.
@@ -306,6 +310,20 @@ func sell_selected() -> bool:
 	grid_view.clear_placement_preview()
 	_refresh_ui()
 	return true
+
+
+# The UI requires a second tap before selling a placed item, so a long-press or
+# accidental touch cannot discard a piece the player is still using.
+func _sell_with_confirmation() -> void:
+	if selected_instance == "":
+		return
+	if _pending_sell_instance != selected_instance:
+		_pending_sell_instance = selected_instance
+		_status_label.text = "Toque em Vender de novo para confirmar a venda de %s." % str(
+			selected_item.get("name", selected_instance))
+		return
+	_pending_sell_instance = ""
+	sell_selected()
 
 
 func sell_price(item: Dictionary) -> int:
@@ -545,6 +563,13 @@ func _build_ui() -> void:
 	title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	title.add_theme_font_size_override("font_size", 26)
 	top_row.add_child(title)
+	var stats := Label.new()
+	stats.name = "ProgressLabel"
+	stats.add_theme_font_size_override("font_size", 20)
+	stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top_row.add_child(stats)
+	_stats_label = stats
 	_coins_label = Label.new()
 	_coins_label.add_theme_font_size_override("font_size", 22)
 	_coins_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -615,7 +640,7 @@ func _build_ui() -> void:
 	_btn_rotate = _action_button(actions, "Girar", rotate_preview)
 	_btn_confirm = _action_button(actions, "Confirmar", func(): confirm_preview())
 	_btn_remove = _action_button(actions, "Remover", remove_selected)
-	_btn_sell = _action_button(actions, "Vender", sell_selected)
+	_btn_sell = _action_button(actions, "Vender", _sell_with_confirmation)
 	var cancel := _action_button(actions, "Cancelar", _cancel_all)
 	cancel.name = "CancelButton"
 	_ui_layer.visible = false
@@ -640,6 +665,7 @@ func _action_button(parent: Node, text: String, handler: Callable) -> Button:
 
 func _set_tab(tab: String) -> void:
 	_tab = tab
+	_pending_purchase = {}
 	_cancel_preview()
 	_clear_selection()
 	grid_view.clear_placement_preview()
@@ -672,6 +698,7 @@ func _cancel_all() -> void:
 func _clear_selection() -> void:
 	selected_instance = ""
 	selected_item = {}
+	_pending_sell_instance = ""
 
 
 func _remove_preview_sprite() -> void:
@@ -703,6 +730,8 @@ func _refresh_ui() -> void:
 	if _coins_label == null:
 		return
 	_coins_label.text = "🪙 %d" % GameState.coins
+	if _stats_label:
+		_stats_label.text = "Nível %d   XP %d" % [GameState.level, GameState.xp]
 	_shop_tab.disabled = _tab == "shop"
 	_inventory_tab.disabled = _tab == "inventory"
 	_category_picker.visible = _tab == "shop"
@@ -711,11 +740,16 @@ func _refresh_ui() -> void:
 		for item in _shop_items():
 			entries.append({"item": item, "count": 0})
 	else:
-		for item_id in GameState.furniture_inventory.keys():
-			var item := Content.find_furniture(str(item_id))
-			if not item.is_empty():
-				entries.append({"item": item, "count": int(GameState.furniture_inventory[item_id])})
+		for item in Content.furniture:
+			var item_id := str(item.get("id", ""))
+			var stored := GameState.furniture_count(item_id)
+			var in_use := GameState.furniture_in_use(item_id)
+			if stored <= 0 and in_use <= 0:
+				continue
+			entries.append({"item": item, "count": stored})
 	_render_cards(entries)
+	if _tab == "inventory" and entries.is_empty():
+		_status_label.text = "Sua mochila está vazia nesta categoria. Visite a Loja."
 	_btn_rotate.visible = not preview_item.is_empty() or selected_instance != ""
 	_btn_confirm.visible = not preview_item.is_empty()
 	_btn_remove.visible = selected_instance != ""
@@ -762,24 +796,91 @@ func _on_card_pressed(card: Button) -> void:
 	if str(card.get_meta("source", "shop")) == "inventory":
 		arm_inventory(item_id)
 	else:
-		arm_item(item_id)
+		purchase_card(item_id)
+
+
+# Shop cards buy into the persistent inventory. The first tap arms the attempt
+# and the second confirms it with the same stable op_id, so a duplicate reply
+# can never add the item twice.
+func purchase_card(item_id: String) -> Dictionary:
+	var item := Content.find_furniture(item_id)
+	if item.is_empty():
+		return {"ok": false, "reason": "unknown_furniture"}
+	var level := int(item.get("level", 1))
+	if GameState.level < level:
+		_pending_purchase = {}
+		_status_label.text = "Nível insuficiente para %s (nível %d necessário)." % [
+			str(item.get("name", item_id)), level]
+		return {"ok": false, "reason": "level_too_low"}
+	var price := int(item.get("price", 0))
+	if GameState.coins < price:
+		_pending_purchase = {}
+		_status_label.text = "Saldo insuficiente para comprar %s." % str(item.get("name", item_id))
+		return {"ok": false, "reason": "insufficient_balance"}
+	if str(_pending_purchase.get("item_id", "")) != item_id:
+		_pending_purchase = {
+			"item_id": item_id,
+			"op_id": "furniture_%s_%s_%d" % [GameState.player_id, item_id, Time.get_ticks_usec()],
+		}
+		_status_label.text = "Toque de novo em %s para confirmar a compra (🪙%d)." % [
+			str(item.get("name", item_id)), price]
+		_refresh_ui()
+		return {"ok": false, "reason": "confirmation_required"}
+	var req := {
+		"op_id": str(_pending_purchase.get("op_id", "")),
+		"furniture_id": item_id,
+		"claimed_cost": price,
+	}
+	var res: Dictionary = ServerValidation.purchase_furniture(req)
+	_pending_purchase = {}
+	if not bool(res.get("ok", false)):
+		_status_label.text = "Compra recusada: %s" % str(res.get("reason", "erro"))
+		_refresh_ui()
+		return res
+	if not bool(res.get("duplicate", false)):
+		GameState.add_furniture_item(item_id, 1)
+		SaveManager.force_save()
+		_status_label.text = "Comprado: %s. Use o Inventário para posicionar." % str(item.get("name", item_id))
+	else:
+		_status_label.text = "Compra já processada."
+	_refresh_ui()
+	return res
 
 
 func _configure_shop_card(card: Button, item: Dictionary) -> void:
 	card.set_meta("source", "shop")
 	card.set_meta("item_id", str(item.get("id", "")))
 	var item_id := str(item.get("id", ""))
+	var level := int(item.get("level", 1))
+	var price := int(item.get("price", 0))
 	card.text = "%s — 🪙%d — %dx%d — %s" % [
-		str(item.get("name", item_id)), int(item.get("price", 0)),
+		str(item.get("name", item_id)), price,
 		_footprint_of(item).x, _footprint_of(item).y,
 		str(CATEGORY_TITLES.get(str(item.get("category", "")), ""))]
 	card.tooltip_text = str(item.get("description", ""))
 	card.icon = load(str(item.get("sprite", "")))
+	card.modulate = Color.WHITE
+	card.disabled = false
+	card.remove_theme_color_override("font_color")
+	var owned := GameState.furniture_count(item_id)
+	if owned > 0:
+		card.text += " · x%d" % owned
+	if GameState.level < level:
+		card.modulate = Color(0.55, 0.55, 0.55, 1.0)
+		card.tooltip_text += "\nRequer nível %d." % level
+	elif GameState.coins < price:
+		card.add_theme_color_override("font_color", Color(1.0, 0.42, 0.25))
 
 
 func _configure_inventory_card(card: Button, item: Dictionary, count: int) -> void:
 	card.set_meta("source", "inventory")
 	card.set_meta("item_id", str(item.get("id", "")))
 	var item_id := str(item.get("id", ""))
-	card.text = "%s — x%d no inventário" % [str(item.get("name", item_id)), count]
+	var in_use := GameState.furniture_in_use(item_id)
+	card.text = "%s — x%d guardado" % [str(item.get("name", item_id)), count]
+	if in_use > 0:
+		card.text += " · %d em uso" % in_use
 	card.icon = load(str(item.get("sprite", "")))
+	card.tooltip_text = "Toque para posicionar no modo construção."
+	card.modulate = Color.WHITE
+	card.disabled = count <= 0
