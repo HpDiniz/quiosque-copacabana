@@ -12,30 +12,50 @@ tudo em `save_state()`.
 1. **Entrar** pelo botão 🔨 no menu inferior ou por *Gerenciar Quiosque →
    Construir*. HUD, menu e controles de estação são ocultados; a grade passa a
    receber os toques e o zoom/pan de dois dedos continua ativo.
-2. **Escolher um móvel** na aba *Loja* (filtro por categoria) ou na aba
-   *Inventário*.
-3. **Primeiro toque** na grade cria a pré-visualização semitransparente do
+2. **Comprar** na loja dedicada (`FurnitureShop`, aberta em *Gerenciar
+   Quiosque → 🛋️ Loja*): o primeiro toque arma a compra e o segundo confirma.
+   A compra apenas entra no inventário; não posiciona e não cobra duas vezes.
+3. **Escolher um móvel guardado** na aba *Inventário* do modo construção
+   (filtro por categoria).
+4. **Primeiro toque** na grade cria a pré-visualização semitransparente do
    sprite e pinta o footprint: verde quando válido, vermelho quando há
    sobreposição, tile reservado ou saída da grade.
-4. **Girar** alterna o footprint em 90° (`2x1` ↔ `1x2`) e revalida na hora.
-5. **Segundo toque** no mesmo tile confirma: debita moedas via
-   `ServerValidation.purchase_furniture`, instancia o sprite e força o save.
-   Itens vindos do inventário não são cobrados e saem da contagem.
-6. **Editar** um objeto colocado: toque para selecionar; arraste para mover,
+5. **Girar** alterna o footprint em 90° (`2x1` ↔ `1x2`) e revalida na hora.
+6. **Segundo toque** no mesmo tile confirma o posicionamento: consome uma
+   unidade do inventário, instancia o sprite e força o save. Itens do
+   inventário não são cobrados.
+7. **Editar** um objeto colocado: toque para selecionar; arraste para mover,
    *Girar* para rotacionar, *Remover* para devolver ao inventário ou *Vender*
-   por 60% do preço. Movimentos e rotações inválidos mantêm a última posição
-   válida.
+   por 60% do preço (com segundo toque de confirmação). Movimentos e rotações
+   inválidos mantêm a última posição válida.
 
 ## Catálogo
 
 `resources/data/furniture.json` cobre as 12 categorias pedidas: cozinha,
 mesas, cadeiras, balcões, decoração, iluminação, paredes, portas, janelas,
-pisos, fachadas e externos. Cada item declara `id`, `name`, `category`,
-`price`, `footprint`, `level`, `sprite` e `functional`.
+pisos, fachadas e externos, com **36 itens (3 por categoria)**. Cada item
+declara `id`, `name`, `category`, `price`, `footprint`, `level`, `sprite`,
+`description` e `functional` (papel + campo numérico quando aplicável).
+
+Os 23 sprites novos são autorais/CC0, gerados por
+`tools/generate_furniture.py` na mesma paleta Copacabana. A loja dedicada está
+documentada em [FURNITURE_SHOP.md](FURNITURE_SHOP.md).
 
 O catálogo é carregado por `Content.furniture` / `Content.find_furniture()` e
 aparece também como categoria **Móveis** dentro do `AssetManager` existente,
-com preview, descrição e o botão *Colocar na grade*.
+com preview, descrição e atalho para posicionar itens já possuídos.
+
+## Inventário como posse
+
+- `GameState.furniture_inventory` guarda apenas as unidades **guardadas**
+  (id → quantidade).
+- `GameState.furniture_in_use(id)` conta as instâncias posicionadas na grade;
+  `furniture_owned_total(id)` soma guardado + em uso.
+- Posicionar consome uma unidade guardada. Remover devolve ao inventário;
+  vender descarta a instância. Itens posicionados nunca aparecem como
+  vendáveis na aba Inventário.
+- A venda de um móvel posicionado exige um segundo toque de confirmação no
+  modo construção.
 
 ## Persistência e migração
 

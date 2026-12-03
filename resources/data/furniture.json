@@ -4,142 +4,622 @@
     "name": "Fogão portátil",
     "category": "cozinha",
     "price": 180,
-    "footprint": [1, 1],
+    "footprint": [
+      1,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/station/custom/stove_grill.png",
     "description": "Ponto de preparo extra para o quiosque.",
-    "functional": {"role": "station", "station": "cozinha4"}
+    "functional": {
+      "role": "station",
+      "station": "cozinha4",
+      "slots": 1
+    }
   },
   {
     "id": "geladeira_bambu",
     "name": "Geladeira bambu",
     "category": "cozinha",
     "price": 320,
-    "footprint": [1, 1],
+    "footprint": [
+      1,
+      1
+    ],
     "level": 2,
     "sprite": "res://assets/sprites/station_fridge.png",
     "description": "Armazena insumos e refresca bebidas.",
-    "functional": {"role": "storage", "capacity": 6}
+    "functional": {
+      "role": "storage",
+      "capacity": 6
+    }
   },
   {
     "id": "balcao_bambu",
     "name": "Balcão de bambu",
     "category": "balcoes",
     "price": 220,
-    "footprint": [2, 1],
+    "footprint": [
+      2,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/station/custom/counter_bamboo.png",
     "description": "Balcão de atendimento com espaço de apoio.",
-    "functional": {"role": "counter"}
+    "functional": {
+      "role": "counter",
+      "slots": 2
+    }
   },
   {
     "id": "mesa_bambu",
     "name": "Mesa de bambu",
     "category": "mesas",
     "price": 140,
-    "footprint": [2, 1],
+    "footprint": [
+      2,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/furniture/table_bamboo.png",
     "description": "Mesa para quatro clientes.",
-    "functional": {"role": "table", "seats": 4}
+    "functional": {
+      "role": "table",
+      "seats": 4
+    }
   },
   {
     "id": "cadeira_bambu",
     "name": "Cadeira de bambu",
     "category": "cadeiras",
     "price": 45,
-    "footprint": [1, 1],
+    "footprint": [
+      1,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/furniture/chair_bamboo.png",
     "description": "Cadeira leve de praia.",
-    "functional": {"role": "seat", "seats": 1}
+    "functional": {
+      "role": "seat",
+      "seats": 1
+    }
   },
   {
     "id": "vaso_praia",
     "name": "Vaso de praia",
     "category": "decoracao",
     "price": 35,
-    "footprint": [1, 1],
+    "footprint": [
+      1,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/tiles/clay_pot.png",
     "description": "Decoração tropical feita à mão.",
-    "functional": {"role": "decor"}
+    "functional": {
+      "role": "decor",
+      "beauty": 1
+    }
   },
   {
     "id": "tocha_tiki",
     "name": "Tocha tiki",
     "category": "iluminacao",
     "price": 60,
-    "footprint": [1, 1],
+    "footprint": [
+      1,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/props/torch_tiki.png",
     "description": "Iluminação quente para o fim de tarde.",
-    "functional": {"role": "light", "radius": 2}
+    "functional": {
+      "role": "light",
+      "radius": 2
+    }
   },
   {
     "id": "parede_bambu",
     "name": "Parede de bambu",
     "category": "paredes",
     "price": 70,
-    "footprint": [1, 1],
+    "footprint": [
+      1,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/furniture/wall_bamboo.png",
     "description": "Fecha o salão sem perder o clima de praia.",
-    "functional": {"role": "wall", "blocks_walk": true}
+    "functional": {
+      "role": "wall",
+      "blocks_walk": true,
+      "length": 1
+    }
   },
   {
     "id": "porta_bambu",
     "name": "Porta de bambu",
     "category": "portas",
     "price": 90,
-    "footprint": [1, 1],
+    "footprint": [
+      1,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/furniture/door_bamboo.png",
     "description": "Entrada de serviço do quiosque.",
-    "functional": {"role": "door"}
+    "functional": {
+      "role": "door",
+      "capacity": 1
+    }
   },
   {
     "id": "janela_bambu",
     "name": "Janela de bambu",
     "category": "janelas",
     "price": 75,
-    "footprint": [1, 1],
+    "footprint": [
+      1,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/furniture/window_bamboo.png",
     "description": "Ventilação e vista para o mar.",
-    "functional": {"role": "window"}
+    "functional": {
+      "role": "window",
+      "ventilation": 1
+    }
   },
   {
     "id": "piso_madeira",
     "name": "Piso de madeira",
     "category": "pisos",
     "price": 30,
-    "footprint": [1, 1],
+    "footprint": [
+      1,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/furniture/floor_wood.png",
     "description": "Piso de tábuas para o salão.",
-    "functional": {"role": "floor", "walkable": true, "flat": true}
+    "functional": {
+      "role": "floor",
+      "walkable": true,
+      "flat": true,
+      "grip": 1
+    }
   },
   {
     "id": "fachada_quiosque",
     "name": "Fachada de quiosque",
     "category": "fachadas",
     "price": 450,
-    "footprint": [2, 2],
+    "footprint": [
+      2,
+      2
+    ],
     "level": 2,
     "sprite": "res://assets/sprites/furniture/facade_kiosk.png",
     "description": "Fachada completa com telhado de palha.",
-    "functional": {"role": "facade", "blocks_walk": true}
+    "functional": {
+      "role": "facade",
+      "blocks_walk": true,
+      "height": 2
+    }
   },
   {
     "id": "guarda_sol",
     "name": "Guarda-sol listrado",
     "category": "externos",
     "price": 110,
-    "footprint": [1, 1],
+    "footprint": [
+      1,
+      1
+    ],
     "level": 1,
     "sprite": "res://assets/sprites/props/umbrella_striped_beach.png",
     "description": "Sombra para a área externa.",
-    "functional": {"role": "outdoor", "shade": true}
+    "functional": {
+      "role": "outdoor",
+      "shade": true,
+      "shade_radius": 2
+    }
+  },
+  {
+    "id": "balcao_preparo",
+    "name": "Balcão de preparo",
+    "category": "cozinha",
+    "price": 260,
+    "footprint": [
+      2,
+      1
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/prep_counter.png",
+    "description": "Bancada extra para montar pratos e bebidas.",
+    "functional": {
+      "role": "prep",
+      "slots": 2
+    }
+  },
+  {
+    "id": "mesa_alta",
+    "name": "Mesa alta",
+    "category": "mesas",
+    "price": 180,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/bar_table.png",
+    "description": "Mesa de apoio para quem prefere ficar em pé.",
+    "functional": {
+      "role": "table",
+      "seats": 2
+    }
+  },
+  {
+    "id": "mesa_redonda",
+    "name": "Mesa redonda",
+    "category": "mesas",
+    "price": 210,
+    "footprint": [
+      2,
+      2
+    ],
+    "level": 3,
+    "sprite": "res://assets/sprites/furniture/round_table.png",
+    "description": "Mesa grande para grupos de amigos.",
+    "functional": {
+      "role": "table",
+      "seats": 6
+    }
+  },
+  {
+    "id": "banco_bambu",
+    "name": "Banco de bambu",
+    "category": "cadeiras",
+    "price": 60,
+    "footprint": [
+      2,
+      1
+    ],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/bench_bamboo.png",
+    "description": "Banco comprido para a varanda.",
+    "functional": {
+      "role": "seat",
+      "seats": 2
+    }
+  },
+  {
+    "id": "cadeira_praia",
+    "name": "Cadeira de praia",
+    "category": "cadeiras",
+    "price": 55,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/beach_chair.png",
+    "description": "Cadeira dobrável com lona listrada.",
+    "functional": {
+      "role": "seat",
+      "seats": 1
+    }
+  },
+  {
+    "id": "balcao_alto",
+    "name": "Balcão alto",
+    "category": "balcoes",
+    "price": 280,
+    "footprint": [
+      2,
+      1
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/bar_counter.png",
+    "description": "Balcão com banquetas para atendimento rápido.",
+    "functional": {
+      "role": "counter",
+      "seats": 4
+    }
+  },
+  {
+    "id": "balcao_caixa",
+    "name": "Balcão de caixa",
+    "category": "balcoes",
+    "price": 320,
+    "footprint": [
+      2,
+      1
+    ],
+    "level": 3,
+    "sprite": "res://assets/sprites/furniture/cashier_counter.png",
+    "description": "Caixa registradora e apoio para pagamentos.",
+    "functional": {
+      "role": "counter",
+      "capacity": 1
+    }
+  },
+  {
+    "id": "planta_vaso",
+    "name": "Planta no vaso",
+    "category": "decoracao",
+    "price": 55,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/potted_plant.png",
+    "description": "Folhagem tropical para refrescar o salão.",
+    "functional": {
+      "role": "decor",
+      "beauty": 2
+    }
+  },
+  {
+    "id": "quadro_praia",
+    "name": "Quadro da praia",
+    "category": "decoracao",
+    "price": 80,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/beach_painting.png",
+    "description": "Paisagem marinha pintada à mão.",
+    "functional": {
+      "role": "wall_decor",
+      "beauty": 3
+    }
+  },
+  {
+    "id": "lanterna_bambu",
+    "name": "Lanterna de bambu",
+    "category": "iluminacao",
+    "price": 70,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/bamboo_lantern.png",
+    "description": "Luz suave pendurada no bambu.",
+    "functional": {
+      "role": "light",
+      "radius": 3
+    }
+  },
+  {
+    "id": "luz_teto",
+    "name": "Luz de teto",
+    "category": "iluminacao",
+    "price": 130,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 3,
+    "sprite": "res://assets/sprites/furniture/ceiling_light.png",
+    "description": "Luminária ampla para o salão principal.",
+    "functional": {
+      "role": "light",
+      "radius": 4
+    }
+  },
+  {
+    "id": "meia_parede",
+    "name": "Meia parede",
+    "category": "paredes",
+    "price": 55,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/half_wall.png",
+    "description": "Divide ambientes mantendo a ventilação.",
+    "functional": {
+      "role": "wall",
+      "blocks_walk": true,
+      "length": 1
+    }
+  },
+  {
+    "id": "grade_madeira",
+    "name": "Grade de madeira",
+    "category": "paredes",
+    "price": 45,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/wood_fence.png",
+    "description": "Cerca rústica para delimitar a varanda.",
+    "functional": {
+      "role": "fence",
+      "blocks_walk": true,
+      "length": 1
+    }
+  },
+  {
+    "id": "porta_dupla",
+    "name": "Porta dupla",
+    "category": "portas",
+    "price": 160,
+    "footprint": [
+      2,
+      1
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/double_door.png",
+    "description": "Entrada larga para o fluxo de clientes.",
+    "functional": {
+      "role": "door",
+      "capacity": 2
+    }
+  },
+  {
+    "id": "porta_rustica",
+    "name": "Porta rústica",
+    "category": "portas",
+    "price": 110,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/rustic_door.png",
+    "description": "Madeira escura com ferragens aparentes.",
+    "functional": {
+      "role": "door",
+      "capacity": 1
+    }
+  },
+  {
+    "id": "janela_grade",
+    "name": "Janela de grade",
+    "category": "janelas",
+    "price": 90,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/louver_window.png",
+    "description": "Veneziana que controla a brisa do mar.",
+    "functional": {
+      "role": "window",
+      "ventilation": 1
+    }
+  },
+  {
+    "id": "janela_grande",
+    "name": "Janela grande",
+    "category": "janelas",
+    "price": 140,
+    "footprint": [
+      2,
+      1
+    ],
+    "level": 3,
+    "sprite": "res://assets/sprites/furniture/large_window.png",
+    "description": "Abre o salão para a vista da praia.",
+    "functional": {
+      "role": "window",
+      "ventilation": 2
+    }
+  },
+  {
+    "id": "piso_areia",
+    "name": "Piso de areia",
+    "category": "pisos",
+    "price": 25,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/sand_floor.png",
+    "description": "Areia compactada, quentinha e aconchegante.",
+    "functional": {
+      "role": "floor",
+      "walkable": true,
+      "flat": true
+    }
+  },
+  {
+    "id": "piso_tijolo",
+    "name": "Piso de tijolo",
+    "category": "pisos",
+    "price": 40,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/brick_floor.png",
+    "description": "Tijolo rústico para áreas de passagem.",
+    "functional": {
+      "role": "floor",
+      "walkable": true,
+      "flat": true
+    }
+  },
+  {
+    "id": "toldo_listrado",
+    "name": "Toldo listrado",
+    "category": "fachadas",
+    "price": 380,
+    "footprint": [
+      2,
+      2
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/striped_awning.png",
+    "description": "Toldo coral e branco que protege a fachada.",
+    "functional": {
+      "role": "facade",
+      "blocks_walk": true,
+      "height": 2
+    }
+  },
+  {
+    "id": "placa_nome",
+    "name": "Placa de nome",
+    "category": "fachadas",
+    "price": 120,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/name_sign.png",
+    "description": "Placa de madeira para batizar o quiosque.",
+    "functional": {
+      "role": "sign",
+      "text_slots": 1
+    }
+  },
+  {
+    "id": "espreguicadeira",
+    "name": "Espreguiçadeira",
+    "category": "externos",
+    "price": 150,
+    "footprint": [
+      1,
+      2
+    ],
+    "level": 2,
+    "sprite": "res://assets/sprites/furniture/beach_lounger.png",
+    "description": "Descanso de praia para os clientes.",
+    "functional": {
+      "role": "outdoor_seat",
+      "seats": 1
+    }
+  },
+  {
+    "id": "lixeira",
+    "name": "Lixeira de praia",
+    "category": "externos",
+    "price": 65,
+    "footprint": [
+      1,
+      1
+    ],
+    "level": 1,
+    "sprite": "res://assets/sprites/furniture/trash_bin.png",
+    "description": "Mantém a areia limpa e organizada.",
+    "functional": {
+      "role": "bin",
+      "capacity": 4
+    }
   }
 ]

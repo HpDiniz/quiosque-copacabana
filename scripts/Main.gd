@@ -94,6 +94,9 @@ func _open_dialog(dialog_name: String) -> void:
 			dialog.area_ref = expansion_area
 		if dialog_name == "AssetManager":
 			dialog.construction_ref = construction_ref
+			dialog.open_furniture_shop = func(): _open_dialog("FurnitureShop")
+		if dialog_name == "FurnitureShop":
+			dialog.construction_ref = construction_ref
 		# a PopupPanel only opens when it is inside the scene tree
 		add_child(dialog)
 		dialog_instances[dialog_name] = dialog

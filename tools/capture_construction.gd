@@ -12,7 +12,8 @@ func _run() -> void:
 	await create_timer(0.5).timeout
 	var cm = main.construction_ref
 	cm.enter()
-	cm.arm_item("mesa_bambu")
+	root.get_node("GameState").add_furniture_item("mesa_bambu", 1)
+	cm.arm_inventory("mesa_bambu")
 	cm.preview_at(Vector2i(4, 2))
 	await create_timer(0.4).timeout
 	_save("user://construction_invalid.png")
@@ -21,8 +22,9 @@ func _run() -> void:
 	await create_timer(0.3).timeout
 	_save("user://construction_valid.png")
 
-	# Buy a chair, select it and show the edit actions plus the inventory tab.
-	cm.arm_item("cadeira_bambu")
+	# Place a chair, select it and show the edit actions plus the inventory tab.
+	root.get_node("GameState").add_furniture_item("cadeira_bambu", 1)
+	cm.arm_inventory("cadeira_bambu")
 	cm.preview_at(Vector2i(0, 3))
 	var id: String = cm.confirm_preview()
 	cm.select_at(Vector2i(0, 3))
